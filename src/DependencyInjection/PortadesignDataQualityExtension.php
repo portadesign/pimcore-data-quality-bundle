@@ -44,11 +44,32 @@ class PortadesignDataQualityExtension extends \Symfony\Component\HttpKernel\Depe
             $loader->load('services_generic_data_index.yaml');
         }
 
-        if (\in_array('Symfony\\AI\\McpBundle\\McpBundle', $bundles, strict: true) && \class_exists(\Mcp\Capability\Attribute\McpTool::class)) {
+        $mcpToolLoaded = \in_array('Portadesign\\PimcoreMcpBundle\\PimcoreMcpBundle', $bundles, strict: true)
+            && $this->mcpToolAttributeExists();
+
+        if ($mcpToolLoaded) {
             $loader->load('services_mcp.yaml');
+        }
+
+        if (
+            $mcpToolLoaded
+            && \in_array('Portadesign\\AiBundle\\PortadesignAiBundle', $bundles, strict: true)
+            && $this->aiChatAllowlistContributorInterfaceExists()
+        ) {
+            $loader->load('services_ai_chat.yaml');
         }
 
         $container->registerForAutoconfiguration(\Portadesign\DataQualityBundle\Contract\TargetKeyOptionsContributorInterface::class)
             ->addTag('quality.target_key_options');
+    }
+
+    protected function mcpToolAttributeExists(): bool
+    {
+        return \class_exists(\Mcp\Capability\Attribute\McpTool::class);
+    }
+
+    protected function aiChatAllowlistContributorInterfaceExists(): bool
+    {
+        return \interface_exists('Portadesign\\AiBundle\\Contract\\ChatMcpToolAllowlistContributorInterface');
     }
 }

@@ -18,7 +18,8 @@
   },
   "suggest": {
     "pimcore/generic-data-index-bundle": "Indexes quality results as custom_fields.dataQuality for PQL filters (feeds, search)",
-    "mcp/sdk": "Exposes the get_data_quality_readiness MCP tool (needs symfony/mcp-bundle)"
+    "portadesign/pimcore-mcp-bundle": "Exposes the get_data_quality_readiness MCP tool (PimcoreMcpBundle registered, mcp/sdk installed)",
+    "portadesign/pimcore-ai-bundle": "Adds get_data_quality_readiness to the AI chat MCP tool allowlist via ChatMcpToolAllowlistContributorInterface (needs portadesign/pimcore-mcp-bundle)"
   },
   "autoload": {
     "psr-4": {
