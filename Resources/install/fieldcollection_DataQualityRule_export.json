@@ -80,8 +80,8 @@
             "documentsAllowed": false,
             "documentTypes": [],
             "enableTextSelection": false,
-            "width": 500,
-            "height": 70,
+            "width": "",
+            "height": "",
             "datatype": "data"
           },
           {
