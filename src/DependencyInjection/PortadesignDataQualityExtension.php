@@ -4,17 +4,25 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle\DependencyInjection;
 
-use Portadesign\DataQualityBundle\Contract\TargetKeyOptionsContributorInterface;
-use Symfony\Component\Config\FileLocator;
-use Symfony\Component\DependencyInjection\ContainerBuilder;
-use Symfony\Component\DependencyInjection\Loader\YamlFileLoader;
-use Symfony\Component\HttpKernel\DependencyInjection\Extension;
-
-class PortadesignDataQualityExtension extends Extension
+class PortadesignDataQualityExtension extends \Symfony\Component\HttpKernel\DependencyInjection\Extension implements \Symfony\Component\DependencyInjection\Extension\PrependExtensionInterface
 {
-    public function load(array $configs, ContainerBuilder $container): void
+    public function prepend(\Symfony\Component\DependencyInjection\ContainerBuilder $container): void
+    {
+        if (! $container->hasExtension('doctrine_migrations')) {
+            return;
+        }
+
+        $container->prependExtensionConfig('doctrine_migrations', [
+            'migrations_paths' => [
+                'Portadesign\\DataQualityBundle\\Migrations' => \dirname(__DIR__) . '/Migrations',
+            ],
+        ]);
+    }
+
+    public function load(array $configs, \Symfony\Component\DependencyInjection\ContainerBuilder $container): void
     {
         $configuration = new Configuration();
+        /** @var array{classification_store_id: int, channel_relation_field_name: ?string, category_relation_field_name: string, note_author_user_id: int} $config */
         $config = $this->processConfiguration($configuration, $configs);
 
         $container->setParameter('portadesign_data_quality.classification_store_id', $config['classification_store_id']);
@@ -22,14 +30,25 @@ class PortadesignDataQualityExtension extends Extension
         $container->setParameter('portadesign_data_quality.category_relation_field_name', $config['category_relation_field_name']);
         $container->setParameter('portadesign_data_quality.note_author_user_id', $config['note_author_user_id']);
 
-        $loader = new YamlFileLoader(
+        $loader = new \Symfony\Component\DependencyInjection\Loader\YamlFileLoader(
             $container,
-            new FileLocator(\dirname(__DIR__, 2) . '/Resources/config'),
+            new \Symfony\Component\Config\FileLocator(\dirname(__DIR__, 2) . '/Resources/config'),
         );
 
         $loader->load('services.yaml');
 
-        $container->registerForAutoconfiguration(TargetKeyOptionsContributorInterface::class)
+        $bundles = $container->hasParameter('kernel.bundles') ? $container->getParameter('kernel.bundles') : [];
+        $bundles = \is_array($bundles) ? $bundles : [];
+
+        if (\in_array(\Pimcore\Bundle\GenericDataIndexBundle\PimcoreGenericDataIndexBundle::class, $bundles, strict: true)) {
+            $loader->load('services_generic_data_index.yaml');
+        }
+
+        if (\in_array('Symfony\\AI\\McpBundle\\McpBundle', $bundles, strict: true) && \class_exists(\Mcp\Capability\Attribute\McpTool::class)) {
+            $loader->load('services_mcp.yaml');
+        }
+
+        $container->registerForAutoconfiguration(\Portadesign\DataQualityBundle\Contract\TargetKeyOptionsContributorInterface::class)
             ->addTag('quality.target_key_options');
     }
 }

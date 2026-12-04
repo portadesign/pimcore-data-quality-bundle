@@ -239,13 +239,14 @@ class Installer extends AbstractInstaller
             'CREATE TABLE IF NOT EXISTS `' . self::SCORES_TABLE . '` (
                 `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
                 `object_id` INT UNSIGNED NOT NULL,
-                `scope_type` ENUM(\'channel\', \'category\') NOT NULL,
+                `scope_type` ENUM(\'channel\', \'category\', \'profile\') NOT NULL,
                 `scope_id` INT UNSIGNED NOT NULL,
                 `mandatory_complete` TINYINT(1) UNSIGNED NOT NULL,
                 `score` DECIMAL(5,2) NOT NULL,
                 `updated_at` DATETIME NOT NULL,
                 PRIMARY KEY (`id`),
-                UNIQUE KEY `uniq_scope` (`object_id`, `scope_type`, `scope_id`)
+                UNIQUE KEY `uniq_scope` (`object_id`, `scope_type`, `scope_id`),
+                KEY `idx_scope_id` (`scope_id`)
             ) DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci',
         );
     }

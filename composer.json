@@ -16,6 +16,10 @@
     "php": "~8.4.0 || ~8.5.0",
     "pimcore/pimcore": "^2026.1"
   },
+  "suggest": {
+    "pimcore/generic-data-index-bundle": "Indexes quality results as custom_fields.dataQuality for PQL filters (feeds, search)",
+    "mcp/sdk": "Exposes the get_data_quality_readiness MCP tool (needs symfony/mcp-bundle)"
+  },
   "autoload": {
     "psr-4": {
       "Portadesign\\DataQualityBundle\\": "src/"

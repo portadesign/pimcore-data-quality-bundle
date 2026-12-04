@@ -84,3 +84,10 @@ services:
     Portadesign\DataQualityBundle\Webpack\WebpackEntryPointProvider:
         tags:
             - { name: 'pimcore_studio_ui.webpack_entry_point_provider' }
+
+    Portadesign\DataQualityBundle\Command\:
+        resource: '../../src/Command/*'
+
+    Portadesign\DataQualityBundle\Search\NullQualityIndexRefresher: ~
+
+    Portadesign\DataQualityBundle\Contract\QualityIndexRefresherInterface: '@Portadesign\DataQualityBundle\Search\NullQualityIndexRefresher'

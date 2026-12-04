@@ -1,0 +1,10 @@
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        public: false
+
+    Portadesign\DataQualityBundle\Search\:
+        resource: '../../src/Search/*'
+
+    Portadesign\DataQualityBundle\Contract\QualityIndexRefresherInterface: '@Portadesign\DataQualityBundle\Search\GenericDataIndexQualityRefresher'
