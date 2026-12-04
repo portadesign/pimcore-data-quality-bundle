@@ -4,15 +4,7 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle;
 
-use Pimcore\Db;
-use Pimcore\Extension\Bundle\Installer\AbstractInstaller;
-use Pimcore\Extension\Bundle\Installer\Exception\InstallationException;
-use Pimcore\Model\DataObject\ClassDefinition;
-use Pimcore\Model\DataObject\ClassDefinition\Service;
-use Pimcore\Model\DataObject\Fieldcollection;
-use Pimcore\Model\User\Permission\Definition as PermissionDefinition;
-
-class Installer extends AbstractInstaller
+class Installer extends \Pimcore\Extension\Bundle\Installer\AbstractInstaller
 {
     private const CLASS_ID = 'data_quality_configuration';
     private const CLASS_NAME = 'DataQualityConfiguration';
@@ -45,19 +37,19 @@ class Installer extends AbstractInstaller
      */
     public function uninstall(): void
     {
-        $definition = ClassDefinition::getById(self::CLASS_ID);
+        $definition = \Pimcore\Model\DataObject\ClassDefinition::getById(self::CLASS_ID);
 
         if ($definition !== null) {
             $definition->delete();
         }
 
         foreach (self::FIELD_COLLECTION_KEYS as $fieldCollectionKey) {
-            Fieldcollection\Definition::getByKey($fieldCollectionKey)?->delete();
+            \Pimcore\Model\DataObject\Fieldcollection\Definition::getByKey($fieldCollectionKey)?->delete();
         }
 
-        Db::get()->executeStatement('DROP TABLE IF EXISTS `' . self::SCORES_TABLE . '`');
+        \Pimcore\Db::get()->executeStatement('DROP TABLE IF EXISTS `' . self::SCORES_TABLE . '`');
 
-        Db::get()->executeStatement(
+        \Pimcore\Db::get()->executeStatement(
             'DELETE FROM users_permission_definitions WHERE `key` = ?',
             [self::PERMISSION_KEY],
         );
@@ -70,10 +62,10 @@ class Installer extends AbstractInstaller
      */
     public function isInstalled(): bool
     {
-        return ClassDefinition::getById(self::CLASS_ID) !== null
+        return \Pimcore\Model\DataObject\ClassDefinition::getById(self::CLASS_ID) !== null
             && $this->allFieldCollectionsExist()
             && $this->scoresTableExists()
-            && PermissionDefinition::getByKey(self::PERMISSION_KEY) !== null;
+            && \Pimcore\Model\User\Permission\Definition::getByKey(self::PERMISSION_KEY) !== null;
     }
 
     public function canBeInstalled(): bool
@@ -83,11 +75,11 @@ class Installer extends AbstractInstaller
 
     public function canBeUninstalled(): bool
     {
-        return ClassDefinition::getById(self::CLASS_ID) !== null
-            || Fieldcollection\Definition::getByKey(self::RULE_FIELD_COLLECTION_KEY) !== null
-            || Fieldcollection\Definition::getByKey(self::GATE_FIELD_COLLECTION_KEY) !== null
+        return \Pimcore\Model\DataObject\ClassDefinition::getById(self::CLASS_ID) !== null
+            || \Pimcore\Model\DataObject\Fieldcollection\Definition::getByKey(self::RULE_FIELD_COLLECTION_KEY) !== null
+            || \Pimcore\Model\DataObject\Fieldcollection\Definition::getByKey(self::GATE_FIELD_COLLECTION_KEY) !== null
             || $this->scoresTableExists()
-            || PermissionDefinition::getByKey(self::PERMISSION_KEY) !== null;
+            || \Pimcore\Model\User\Permission\Definition::getByKey(self::PERMISSION_KEY) !== null;
     }
 
     public function needsReloadAfterInstall(): bool
@@ -106,7 +98,7 @@ class Installer extends AbstractInstaller
         $path = \realpath($path);
 
         if ($path === false || !\is_file($path)) {
-            throw new InstallationException(\sprintf(
+            throw new \Pimcore\Extension\Bundle\Installer\Exception\InstallationException(\sprintf(
                 'Class export for class "%s" was expected in "%s" but file does not exist',
                 self::CLASS_NAME,
                 $path
@@ -138,10 +130,10 @@ class Installer extends AbstractInstaller
     {
         $path = $this->getClassDefinitionPath();
 
-        $class = ClassDefinition::getById(self::CLASS_ID);
+        $class = \Pimcore\Model\DataObject\ClassDefinition::getById(self::CLASS_ID);
 
         if ($class === null) {
-            $class = new ClassDefinition();
+            $class = new \Pimcore\Model\DataObject\ClassDefinition();
             $class->setId(self::CLASS_ID);
             $class->setName(self::CLASS_NAME);
         } elseif ($class->getName() !== self::CLASS_NAME) {
@@ -151,16 +143,16 @@ class Installer extends AbstractInstaller
         $data = \file_get_contents($path);
 
         if ($data === false) {
-            throw new InstallationException(\sprintf(
+            throw new \Pimcore\Extension\Bundle\Installer\Exception\InstallationException(\sprintf(
                 'Failed to read class export file "%s"',
                 $path
             ));
         }
 
-        $success = Service::importClassDefinitionFromJson($class, $data, false, true);
+        $success = \Pimcore\Model\DataObject\ClassDefinition\Service::importClassDefinitionFromJson($class, $data, false, true);
 
         if (!$success) {
-            throw new InstallationException(\sprintf(
+            throw new \Pimcore\Extension\Bundle\Installer\Exception\InstallationException(\sprintf(
                 'Failed to create class "%s"',
                 self::CLASS_NAME
             ));
@@ -178,7 +170,7 @@ class Installer extends AbstractInstaller
         $path = \realpath($path);
 
         if ($path === false || !\is_file($path)) {
-            throw new InstallationException(\sprintf(
+            throw new \Pimcore\Extension\Bundle\Installer\Exception\InstallationException(\sprintf(
                 'Field collection export for "%s" was expected in "%s" but file does not exist',
                 $key,
                 $path
@@ -196,26 +188,26 @@ class Installer extends AbstractInstaller
     {
         $path = $this->getFieldCollectionDefinitionPath($key);
 
-        $fieldCollection = Fieldcollection\Definition::getByKey($key);
+        $fieldCollection = \Pimcore\Model\DataObject\Fieldcollection\Definition::getByKey($key);
 
         if ($fieldCollection === null) {
-            $fieldCollection = new Fieldcollection\Definition();
+            $fieldCollection = new \Pimcore\Model\DataObject\Fieldcollection\Definition();
             $fieldCollection->setKey($key);
         }
 
         $data = \file_get_contents($path);
 
         if ($data === false) {
-            throw new InstallationException(\sprintf(
+            throw new \Pimcore\Extension\Bundle\Installer\Exception\InstallationException(\sprintf(
                 'Failed to read field collection export file "%s"',
                 $path
             ));
         }
 
-        $success = Service::importFieldCollectionFromJson($fieldCollection, $data);
+        $success = \Pimcore\Model\DataObject\ClassDefinition\Service::importFieldCollectionFromJson($fieldCollection, $data);
 
         if (!$success) {
-            throw new InstallationException(\sprintf(
+            throw new \Pimcore\Extension\Bundle\Installer\Exception\InstallationException(\sprintf(
                 'Failed to create field collection "%s"',
                 $key
             ));
@@ -225,7 +217,7 @@ class Installer extends AbstractInstaller
     private function allFieldCollectionsExist(): bool
     {
         foreach (self::FIELD_COLLECTION_KEYS as $fieldCollectionKey) {
-            if (Fieldcollection\Definition::getByKey($fieldCollectionKey) === null) {
+            if (\Pimcore\Model\DataObject\Fieldcollection\Definition::getByKey($fieldCollectionKey) === null) {
                 return false;
             }
         }
@@ -235,7 +227,7 @@ class Installer extends AbstractInstaller
 
     private function installScoresTable(): void
     {
-        Db::get()->executeStatement(
+        \Pimcore\Db::get()->executeStatement(
             'CREATE TABLE IF NOT EXISTS `' . self::SCORES_TABLE . '` (
                 `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
                 `object_id` INT UNSIGNED NOT NULL,
@@ -253,12 +245,12 @@ class Installer extends AbstractInstaller
 
     private function scoresTableExists(): bool
     {
-        return Db::get()->createSchemaManager()->tablesExist([self::SCORES_TABLE]);
+        return \Pimcore\Db::get()->createSchemaManager()->tablesExist([self::SCORES_TABLE]);
     }
 
     private function installPermission(): void
     {
-        PermissionDefinition::create(self::PERMISSION_KEY)
+        \Pimcore\Model\User\Permission\Definition::create(self::PERMISSION_KEY)
             ->setCategory(self::PERMISSION_CATEGORY)
             ->save();
     }

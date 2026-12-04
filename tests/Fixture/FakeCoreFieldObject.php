@@ -4,13 +4,11 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle\Tests\Fixture;
 
-use Pimcore\Model\DataObject\Concrete;
-
 /**
  * Stand-in for a generated Pimcore Data Object class: exposes plain get*() core fields, the same
  * shape FieldPresenceChecker reflects on via "get" . ucfirst($targetKey).
  */
-final class FakeCoreFieldObject extends Concrete
+final class FakeCoreFieldObject extends \Pimcore\Model\DataObject\Concrete
 {
     private ?string $ean = null;
 

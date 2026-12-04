@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle\Tests\Fixture;
 
-use Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface;
-
-final class FakeMaxLengthRule implements QualityConfigurationInterface
+final class FakeMaxLengthRule implements \Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface
 {
     public function __construct(
         private readonly ?string $targetKey,

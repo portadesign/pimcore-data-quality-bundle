@@ -21,7 +21,7 @@ class PortadesignDataQualityExtension extends \Symfony\Component\HttpKernel\Depe
 
     public function load(array $configs, \Symfony\Component\DependencyInjection\ContainerBuilder $container): void
     {
-        $configuration = new Configuration();
+        $configuration = new \Portadesign\DataQualityBundle\DependencyInjection\Configuration();
         /** @var array{classification_store_id: int, channel_relation_field_name: ?string, category_relation_field_name: string, note_author_user_id: int} $config */
         $config = $this->processConfiguration($configuration, $configs);
 

@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle\RuleChecker;
 
-use Pimcore\Model\DataObject\Data\Hotspotimage;
-use Pimcore\Model\DataObject\Data\ImageGallery;
-
 trait PresenceCheckTrait
 {
     /**
@@ -29,13 +26,13 @@ trait PresenceCheckTrait
 
         // An image field/gallery getter returns a wrapper object even when no image is set, so
         // the wrapper itself says nothing about presence — its image(s) do.
-        if ($value instanceof Hotspotimage) {
+        if ($value instanceof \Pimcore\Model\DataObject\Data\Hotspotimage) {
             return $value->getImage() !== null;
         }
 
-        if ($value instanceof ImageGallery) {
+        if ($value instanceof \Pimcore\Model\DataObject\Data\ImageGallery) {
             foreach ($value->getItems() as $item) {
-                if ($item instanceof Hotspotimage && $item->getImage() !== null) {
+                if ($item instanceof \Pimcore\Model\DataObject\Data\Hotspotimage && $item->getImage() !== null) {
                     return true;
                 }
             }

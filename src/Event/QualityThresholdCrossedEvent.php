@@ -4,19 +4,17 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle\Event;
 
-use Pimcore\Model\DataObject\Concrete;
-
 final class QualityThresholdCrossedEvent
 {
     public function __construct(
-        public readonly Concrete $object,
-        public readonly Concrete $scopeObject,
+        public readonly \Pimcore\Model\DataObject\Concrete $object,
+        public readonly \Pimcore\Model\DataObject\Concrete $scopeObject,
         public readonly string $direction,
         public readonly float $score,
     ) {
     }
 
-    public function getObject(): Concrete
+    public function getObject(): \Pimcore\Model\DataObject\Concrete
     {
         return $this->object;
     }
@@ -26,7 +24,7 @@ final class QualityThresholdCrossedEvent
      * crossing was evaluated against. Non-nullable: one event is dispatched per scope object, see
      * ProductQualityPostUpdateListener::evaluateScope().
      */
-    public function getScopeObject(): Concrete
+    public function getScopeObject(): \Pimcore\Model\DataObject\Concrete
     {
         return $this->scopeObject;
     }

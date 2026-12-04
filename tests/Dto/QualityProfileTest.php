@@ -4,11 +4,7 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle\Tests\Dto;
 
-use PHPUnit\Framework\TestCase;
-use Portadesign\DataQualityBundle\Dto\QualityProfile;
-use Portadesign\DataQualityBundle\Tests\Fixture\FakeNamedScopeObject;
-
-final class QualityProfileTest extends TestCase
+final class QualityProfileTest extends \PHPUnit\Framework\TestCase
 {
     public function testProfileAppliesOnlyWhenEveryScopeObjectIsLinked(): void
     {
@@ -40,16 +36,16 @@ final class QualityProfileTest extends TestCase
     /**
      * @param list<int> $scopeIds
      */
-    private function profile(array $scopeIds): QualityProfile
+    private function profile(array $scopeIds): \Portadesign\DataQualityBundle\Dto\QualityProfile
     {
         $scopeObjects = [];
 
         foreach ($scopeIds as $id) {
-            $object = new FakeNamedScopeObject();
+            $object = new \Portadesign\DataQualityBundle\Tests\Fixture\FakeNamedScopeObject();
             $object->setId($id);
             $scopeObjects[] = $object;
         }
 
-        return new QualityProfile(1, 'Profile', $scopeObjects, []);
+        return new \Portadesign\DataQualityBundle\Dto\QualityProfile(1, 'Profile', $scopeObjects, []);
     }
 }

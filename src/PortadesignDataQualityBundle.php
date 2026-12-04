@@ -4,10 +4,7 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle;
 
-use Pimcore\Extension\Bundle\AbstractPimcoreBundle;
-use Pimcore\Extension\Bundle\Installer\InstallerInterface;
-
-class PortadesignDataQualityBundle extends AbstractPimcoreBundle
+class PortadesignDataQualityBundle extends \Pimcore\Extension\Bundle\AbstractPimcoreBundle
 {
     /**
      * Must override: the default Bundle::getPath() resolves to src/ (this file's directory), not
@@ -19,10 +16,10 @@ class PortadesignDataQualityBundle extends AbstractPimcoreBundle
         return \dirname(__DIR__);
     }
 
-    public function getInstaller(): ?InstallerInterface
+    public function getInstaller(): ?\Pimcore\Extension\Bundle\Installer\InstallerInterface
     {
-        /** @var InstallerInterface|null $installer */
-        $installer = $this->container?->get(Installer::class);
+        /** @var \Pimcore\Extension\Bundle\Installer\InstallerInterface|null $installer */
+        $installer = $this->container?->get(\Portadesign\DataQualityBundle\Installer::class);
 
         return $installer;
     }

@@ -4,14 +4,10 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle\OptionProvider;
 
-use Pimcore\Model\DataObject\ClassDefinition\Data;
-use Pimcore\Model\DataObject\ClassDefinition\DynamicOptionsProvider\SelectOptionsProviderInterface;
-use Portadesign\DataQualityBundle\Contract\WorkflowTransitionCatalogInterface;
-
-final class QualityGateTransitionOptionsProvider implements SelectOptionsProviderInterface
+final class QualityGateTransitionOptionsProvider implements \Pimcore\Model\DataObject\ClassDefinition\DynamicOptionsProvider\SelectOptionsProviderInterface
 {
     public function __construct(
-        private readonly WorkflowTransitionCatalogInterface $transitionCatalog,
+        private readonly \Portadesign\DataQualityBundle\Contract\WorkflowTransitionCatalogInterface $transitionCatalog,
     ) {
     }
 
@@ -20,7 +16,7 @@ final class QualityGateTransitionOptionsProvider implements SelectOptionsProvide
      *
      * @return list<array{key: string, value: string}>
      */
-    public function getOptions(array $context, Data $fieldDefinition): array
+    public function getOptions(array $context, \Pimcore\Model\DataObject\ClassDefinition\Data $fieldDefinition): array
     {
         return \array_map(
             static fn (array $transition): array => [
@@ -34,7 +30,7 @@ final class QualityGateTransitionOptionsProvider implements SelectOptionsProvide
     /**
      * @param array<string, mixed> $context
      */
-    public function hasStaticOptions(array $context, Data $fieldDefinition): bool
+    public function hasStaticOptions(array $context, \Pimcore\Model\DataObject\ClassDefinition\Data $fieldDefinition): bool
     {
         return false;
     }
@@ -42,7 +38,7 @@ final class QualityGateTransitionOptionsProvider implements SelectOptionsProvide
     /**
      * @param array<string, mixed> $context
      */
-    public function getDefaultValue(array $context, Data $fieldDefinition): string|array|null
+    public function getDefaultValue(array $context, \Pimcore\Model\DataObject\ClassDefinition\Data $fieldDefinition): string|array|null
     {
         return null;
     }

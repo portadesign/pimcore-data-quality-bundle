@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle\Contract;
 
-use Pimcore\Model\Element\AbstractElement;
-
 interface QualityConfigurationInterface
 {
     /**
@@ -24,7 +22,7 @@ interface QualityConfigurationInterface
      * scope is checked against. Declared as a list of AbstractElement (not Concrete) to match the
      * return type Pimcore's class generator emits for manyToManyObjectRelation fields.
      *
-     * @return list<AbstractElement>
+     * @return list<\Pimcore\Model\Element\AbstractElement>
      */
     public function getDependentObjects(): array;
 

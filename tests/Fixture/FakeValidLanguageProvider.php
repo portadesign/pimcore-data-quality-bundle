@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle\Tests\Fixture;
 
-use Portadesign\DataQualityBundle\Contract\ValidLanguageProviderInterface;
-
-final class FakeValidLanguageProvider implements ValidLanguageProviderInterface
+final class FakeValidLanguageProvider implements \Portadesign\DataQualityBundle\Contract\ValidLanguageProviderInterface
 {
     /**
      * @param list<string> $languages

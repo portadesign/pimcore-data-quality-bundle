@@ -4,17 +4,14 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle\Tests\Fixture;
 
-use Pimcore\Model\DataObject\Concrete;
-use Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface;
-
-final class FakeQualityRule implements QualityConfigurationInterface
+final class FakeQualityRule implements \Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface
 {
     /**
      * $id accepts int|string (test call sites overwhelmingly pass plain int literals like
      * `id: 1`) and is normalized to string in getId(), matching
      * QualityConfigurationInterface::getId()'s ?string return type.
      *
-     * @param list<Concrete> $dependentObjects
+     * @param list<\Pimcore\Model\DataObject\Concrete> $dependentObjects
      */
     public function __construct(
         private readonly int|string|null $id = 1,

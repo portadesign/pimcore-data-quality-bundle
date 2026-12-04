@@ -4,16 +4,11 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle\OptionProvider;
 
-use Pimcore\Model\DataObject\ClassDefinition\Data;
-use Pimcore\Model\DataObject\ClassDefinition\DynamicOptionsProvider\SelectOptionsProviderInterface;
-use Pimcore\Model\DataObject\Classificationstore\GroupConfig;
-use Pimcore\Model\DataObject\Classificationstore\GroupConfig\Listing as GroupConfigListing;
-
 /**
  * Options for DataQualityConfiguration.classificationStoreGroups: every group of the configured
  * Classification Store, fetched live so a newly added group shows up without a class change.
  */
-final class ClassificationStoreGroupOptionsProvider implements SelectOptionsProviderInterface
+final class ClassificationStoreGroupOptionsProvider implements \Pimcore\Model\DataObject\ClassDefinition\DynamicOptionsProvider\SelectOptionsProviderInterface
 {
     public function __construct(
         private readonly int $classificationStoreId,
@@ -25,15 +20,15 @@ final class ClassificationStoreGroupOptionsProvider implements SelectOptionsProv
      *
      * @return list<array{key: string, value: string}>
      */
-    public function getOptions(array $context, Data $fieldDefinition): array
+    public function getOptions(array $context, \Pimcore\Model\DataObject\ClassDefinition\Data $fieldDefinition): array
     {
-        $listing = new GroupConfigListing();
+        $listing = new \Pimcore\Model\DataObject\Classificationstore\GroupConfig\Listing();
         $listing->setCondition('storeId = ?', [$this->classificationStoreId]);
         $listing->setOrderKey('name');
         $listing->setOrder('ASC');
 
         return \array_values(\array_map(
-            static fn (GroupConfig $group): array => ['key' => (string) $group->getName(), 'value' => (string) $group->getId()],
+            static fn (\Pimcore\Model\DataObject\Classificationstore\GroupConfig $group): array => ['key' => (string) $group->getName(), 'value' => (string) $group->getId()],
             $listing->getList(),
         ));
     }
@@ -41,7 +36,7 @@ final class ClassificationStoreGroupOptionsProvider implements SelectOptionsProv
     /**
      * @param array<string, mixed> $context
      */
-    public function hasStaticOptions(array $context, Data $fieldDefinition): bool
+    public function hasStaticOptions(array $context, \Pimcore\Model\DataObject\ClassDefinition\Data $fieldDefinition): bool
     {
         return true;
     }
@@ -49,7 +44,7 @@ final class ClassificationStoreGroupOptionsProvider implements SelectOptionsProv
     /**
      * @param array<string, mixed> $context
      */
-    public function getDefaultValue(array $context, Data $fieldDefinition): string|array|null
+    public function getDefaultValue(array $context, \Pimcore\Model\DataObject\ClassDefinition\Data $fieldDefinition): string|array|null
     {
         return null;
     }

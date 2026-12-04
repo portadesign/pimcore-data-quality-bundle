@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle\Fieldcollection;
 
-use Pimcore\Model\DataObject\Fieldcollection\Data\AbstractData;
-
 /**
  * Base class the generated DataQualityRule field-collection item class extends (wired via the
  * DataQualityRule field collection definition's `parentClass`, see
@@ -18,7 +16,7 @@ use Pimcore\Model\DataObject\Fieldcollection\Data\AbstractData;
  * implementsInterfaces) the same way the old, now-removed QualityConfiguration DataObject class
  * did via its own native getId().
  */
-abstract class DataQualityRuleBase extends AbstractData
+abstract class DataQualityRuleBase extends \Pimcore\Model\DataObject\Fieldcollection\Data\AbstractData
 {
     public function getId(): ?string
     {

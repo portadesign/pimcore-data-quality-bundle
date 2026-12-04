@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle\Dto;
 
-use Pimcore\Model\DataObject\Concrete;
-
 /**
  * A scoped DataQualityConfiguration: its rules apply only to objects linked to every scope object
  * (typically one Category and one Channel), and it may require extra Classification Store groups.
@@ -13,7 +11,7 @@ use Pimcore\Model\DataObject\Concrete;
 final class QualityProfile
 {
     /**
-     * @param list<Concrete> $scopeObjects
+     * @param list<\Pimcore\Model\DataObject\Concrete> $scopeObjects
      * @param list<int>      $classificationStoreGroupIds
      * @param list<string>   $mandatoryRuleIds Ids of the profile's own active mandatory rules.
      */
@@ -31,7 +29,7 @@ final class QualityProfile
      */
     public function scopeIds(): array
     {
-        $ids = \array_map(static fn (Concrete $object): int => (int) $object->getId(), $this->scopeObjects);
+        $ids = \array_map(static fn (\Pimcore\Model\DataObject\Concrete $object): int => (int) $object->getId(), $this->scopeObjects);
         \sort($ids);
 
         return \array_values(\array_unique($ids));

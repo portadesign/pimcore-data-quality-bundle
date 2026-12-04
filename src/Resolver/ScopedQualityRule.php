@@ -4,23 +4,19 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle\Resolver;
 
-use Pimcore\Model\Element\AbstractElement;
-use Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface;
-use Portadesign\DataQualityBundle\Support\RuleConstraints;
-
 /**
  * A rule of a scoped DataQualityConfiguration (a quality profile): the configuration's scope
  * objects are added to the rule's own dependent objects, so every downstream consumer (subset
  * filter, per-scope narrowing, workflow gates) sees the effective scope without knowing about
  * profiles. Everything else delegates to the stored rule, including its id.
  */
-final class ScopedQualityRule implements QualityConfigurationInterface
+final class ScopedQualityRule implements \Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface
 {
     /**
-     * @param list<AbstractElement> $scopeObjects
+     * @param list<\Pimcore\Model\Element\AbstractElement> $scopeObjects
      */
     public function __construct(
-        private readonly QualityConfigurationInterface $rule,
+        private readonly \Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface $rule,
         private readonly array $scopeObjects,
     ) {
     }
@@ -36,7 +32,7 @@ final class ScopedQualityRule implements QualityConfigurationInterface
     }
 
     /**
-     * @return list<AbstractElement>
+     * @return list<\Pimcore\Model\Element\AbstractElement>
      */
     public function getDependentObjects(): array
     {
@@ -71,6 +67,6 @@ final class ScopedQualityRule implements QualityConfigurationInterface
 
     public function getMaxLength(): ?int
     {
-        return RuleConstraints::maxLength($this->rule);
+        return \Portadesign\DataQualityBundle\Support\RuleConstraints::maxLength($this->rule);
     }
 }

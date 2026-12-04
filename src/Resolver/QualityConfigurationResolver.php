@@ -4,12 +4,6 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle\Resolver;
 
-use Pimcore\Model\DataObject\Concrete;
-use Pimcore\Model\DataObject\DataQualityConfiguration;
-use Pimcore\Model\DataObject\DataQualityConfiguration\Listing as DataQualityConfigurationListing;
-use Pimcore\Model\Element\AbstractElement;
-use Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface;
-
 class QualityConfigurationResolver
 {
     /**
@@ -26,25 +20,25 @@ class QualityConfigurationResolver
      * Rules of a scoped configuration are wrapped in ScopedQualityRule, which adds the
      * configuration's scope objects to the rule's own dependent objects.
      *
-     * @return list<QualityConfigurationInterface>
+     * @return list<\Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface>
      */
     public function loadActiveRules(string $targetClassName): array
     {
-        $listing = new DataQualityConfigurationListing();
+        $listing = new \Pimcore\Model\DataObject\DataQualityConfiguration\Listing();
         $listing->setCondition('targetClass = ?', [$targetClassName]);
 
         $rules = [];
 
         foreach ($listing->getObjects() as $configuration) {
-            if (! $configuration instanceof DataQualityConfiguration) {
+            if (! $configuration instanceof \Pimcore\Model\DataObject\DataQualityConfiguration) {
                 continue;
             }
 
-            $scopeObjects = QualityProfileResolver::scopeObjectsOf($configuration);
+            $scopeObjects = \Portadesign\DataQualityBundle\Resolver\QualityProfileResolver::scopeObjectsOf($configuration);
 
             foreach ($configuration->getRules() ?? [] as $rule) {
-                if ($rule instanceof QualityConfigurationInterface && $rule->getActive() === true) {
-                    $rules[] = $scopeObjects === [] ? $rule : new ScopedQualityRule($rule, $scopeObjects);
+                if ($rule instanceof \Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface && $rule->getActive() === true) {
+                    $rules[] = $scopeObjects === [] ? $rule : new \Portadesign\DataQualityBundle\Resolver\ScopedQualityRule($rule, $scopeObjects);
                 }
             }
         }
@@ -63,17 +57,17 @@ class QualityConfigurationResolver
      * as defense-in-depth for callers that assemble $rules some other way, and it's what keeps this
      * filtering logic unit-testable without a live DB/listing query.
      *
-     * @param list<QualityConfigurationInterface> $rules
-     * @param list<Concrete>                      $scopeObjects
+     * @param list<\Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface> $rules
+     * @param list<\Pimcore\Model\DataObject\Concrete>                      $scopeObjects
      *
-     * @return list<QualityConfigurationInterface>
+     * @return list<\Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface>
      */
     public function filter(array $rules, array $scopeObjects): array
     {
         $scopeIds = [];
 
         foreach ($scopeObjects as $scopeObject) {
-            if ($scopeObject instanceof Concrete) {
+            if ($scopeObject instanceof \Pimcore\Model\DataObject\Concrete) {
                 $scopeIds[] = $scopeObject->getId();
             }
         }
@@ -89,7 +83,7 @@ class QualityConfigurationResolver
 
             if ($dependentObjects !== []) {
                 $dependentIds = \array_map(
-                    static fn (AbstractElement $dependentObject): ?int => $dependentObject->getId(),
+                    static fn (\Pimcore\Model\Element\AbstractElement $dependentObject): ?int => $dependentObject->getId(),
                     $dependentObjects,
                 );
 
@@ -115,9 +109,9 @@ class QualityConfigurationResolver
      * $activeRules explicitly) — omitting it here returns an empty rule set rather than guessing a
      * class, since rules are now scoped per target class.
      *
-     * @param list<Concrete> $scopeObjects
+     * @param list<\Pimcore\Model\DataObject\Concrete> $scopeObjects
      *
-     * @return list<QualityConfigurationInterface>
+     * @return list<\Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface>
      */
     public function resolve(array $scopeObjects, ?string $targetClassName = null): array
     {

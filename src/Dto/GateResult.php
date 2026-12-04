@@ -7,7 +7,7 @@ namespace Portadesign\DataQualityBundle\Dto;
 final class GateResult
 {
     /**
-     * @param list<QualityCheck> $checks Checks of the rules this gate evaluates, already narrowed to its required level.
+     * @param list<\Portadesign\DataQualityBundle\Dto\QualityCheck> $checks Checks of the rules this gate evaluates, already narrowed to its required level.
      */
     public function __construct(
         public readonly string $workflow,
@@ -24,13 +24,13 @@ final class GateResult
     }
 
     /**
-     * @return list<QualityCheck>
+     * @return list<\Portadesign\DataQualityBundle\Dto\QualityCheck>
      */
     public function failedChecks(): array
     {
         return \array_values(\array_filter(
             $this->checks,
-            static fn (QualityCheck $check): bool => ! $check->satisfied,
+            static fn (\Portadesign\DataQualityBundle\Dto\QualityCheck $check): bool => ! $check->satisfied,
         ));
     }
 
@@ -67,7 +67,7 @@ final class GateResult
             'label' => $this->label,
             'requiredLevel' => $this->requiredLevel,
             'passed' => $this->passed(),
-            'failedChecks' => \array_map(static fn (QualityCheck $check): array => $check->toArray(), $this->failedChecks()),
+            'failedChecks' => \array_map(static fn (\Portadesign\DataQualityBundle\Dto\QualityCheck $check): array => $check->toArray(), $this->failedChecks()),
         ];
     }
 }

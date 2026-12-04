@@ -4,33 +4,19 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle\Service;
 
-use Pimcore\Model\DataObject\ClassDefinition;
-use Pimcore\Model\DataObject\Concrete;
-use Portadesign\DataQualityBundle\Contract\ClassificationStoreKeyResolverInterface;
-use Portadesign\DataQualityBundle\Contract\ExplainingRuleCheckerInterface;
-use Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface;
-use Portadesign\DataQualityBundle\Contract\RuleCheckerInterface;
-use Portadesign\DataQualityBundle\Contract\TargetKeyOptionsContributorInterface;
-use Portadesign\DataQualityBundle\Dto\QualityCheck;
-use Portadesign\DataQualityBundle\Dto\QualityResult;
-use Portadesign\DataQualityBundle\Exception\RuleConfigurationException;
-use Portadesign\DataQualityBundle\Resolver\QualityConfigurationResolver;
-use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
-use Symfony\Component\DependencyInjection\Attribute\TaggedIterator;
-
 final class QualityEvaluationService
 {
     /**
-     * @param iterable<RuleCheckerInterface> $ruleCheckers
+     * @param iterable<\Portadesign\DataQualityBundle\Contract\RuleCheckerInterface> $ruleCheckers
      */
     public function __construct(
-        #[TaggedIterator('quality.rule_checker')]
+        #[\Symfony\Component\DependencyInjection\Attribute\TaggedIterator('quality.rule_checker')]
         private readonly iterable $ruleCheckers,
-        private readonly QualityConfigurationResolver $resolver,
-        private readonly ClassificationStoreKeyResolverInterface $classificationStoreKeyResolver,
+        private readonly \Portadesign\DataQualityBundle\Resolver\QualityConfigurationResolver $resolver,
+        private readonly \Portadesign\DataQualityBundle\Contract\ClassificationStoreKeyResolverInterface $classificationStoreKeyResolver,
         private readonly int $classificationStoreId,
-        /** @var iterable<TargetKeyOptionsContributorInterface> */
-        #[AutowireIterator('quality.target_key_options')]
+        /** @var iterable<\Portadesign\DataQualityBundle\Contract\TargetKeyOptionsContributorInterface> */
+        #[\Symfony\Component\DependencyInjection\Attribute\AutowireIterator('quality.target_key_options')]
         private readonly iterable $targetKeyContributors = [],
     ) {
     }
@@ -38,10 +24,10 @@ final class QualityEvaluationService
     /**
      * Single-scope convenience, called by QualityGateEvaluator; see evaluateForScope() for the multi-scope entry point.
      *
-     * @param list<Concrete>                           $scopeObjects Rules with a non-empty `dependentObjects` apply only if all of them are in this list.
-     * @param list<QualityConfigurationInterface>|null $activeRules  Pre-fetched via QualityConfigurationResolver::loadActiveRules(); null resolves/queries internally.
+     * @param list<\Pimcore\Model\DataObject\Concrete>                           $scopeObjects Rules with a non-empty `dependentObjects` apply only if all of them are in this list.
+     * @param list<\Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface>|null $activeRules  Pre-fetched via QualityConfigurationResolver::loadActiveRules(); null resolves/queries internally.
      */
-    public function evaluate(Concrete $object, array $scopeObjects = [], ?array $activeRules = null): QualityResult
+    public function evaluate(\Pimcore\Model\DataObject\Concrete $object, array $scopeObjects = [], ?array $activeRules = null): \Portadesign\DataQualityBundle\Dto\QualityResult
     {
         $rules = $activeRules !== null
             ? $this->resolver->filter($activeRules, $scopeObjects)
@@ -56,10 +42,10 @@ final class QualityEvaluationService
      * toward $scopeObject specifically (see filterForScope()). $scopeObject = null evaluates the
      * unscoped "overall" score.
      *
-     * @param list<Concrete>                      $allScopeObjects Every scope axis object $object is linked to.
-     * @param list<QualityConfigurationInterface> $activeRules     Pre-fetched via QualityConfigurationResolver::loadActiveRules().
+     * @param list<\Pimcore\Model\DataObject\Concrete>                      $allScopeObjects Every scope axis object $object is linked to.
+     * @param list<\Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface> $activeRules     Pre-fetched via QualityConfigurationResolver::loadActiveRules().
      */
-    public function evaluateForScope(Concrete $object, array $allScopeObjects, ?Concrete $scopeObject, array $activeRules): QualityResult
+    public function evaluateForScope(\Pimcore\Model\DataObject\Concrete $object, array $allScopeObjects, ?\Pimcore\Model\DataObject\Concrete $scopeObject, array $activeRules): \Portadesign\DataQualityBundle\Dto\QualityResult
     {
         $applicableRules = $this->resolver->filter($activeRules, $allScopeObjects);
         $rules = $this->filterForScope($applicableRules, $scopeObject);
@@ -72,11 +58,11 @@ final class QualityEvaluationService
      * no dependent object of $scopeObject's class at all. $scopeObject = null keeps only rules
      * with no dependent objects.
      *
-     * @param list<QualityConfigurationInterface> $rules
+     * @param list<\Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface> $rules
      *
-     * @return list<QualityConfigurationInterface>
+     * @return list<\Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface>
      */
-    private function filterForScope(array $rules, ?Concrete $scopeObject): array
+    private function filterForScope(array $rules, ?\Pimcore\Model\DataObject\Concrete $scopeObject): array
     {
         $filtered = [];
 
@@ -95,7 +81,7 @@ final class QualityEvaluationService
             $hasSameClassDependent = false;
 
             foreach ($dependentObjects as $dependentObject) {
-                if (! $dependentObject instanceof Concrete || $dependentObject->getClassName() !== $scopeObject->getClassName()) {
+                if (! $dependentObject instanceof \Pimcore\Model\DataObject\Concrete || $dependentObject->getClassName() !== $scopeObject->getClassName()) {
                     continue;
                 }
 
@@ -115,9 +101,9 @@ final class QualityEvaluationService
     }
 
     /**
-     * @param list<QualityConfigurationInterface> $rules
+     * @param list<\Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface> $rules
      */
-    private function buildResult(Concrete $object, array $rules): QualityResult
+    private function buildResult(\Pimcore\Model\DataObject\Concrete $object, array $rules): \Portadesign\DataQualityBundle\Dto\QualityResult
     {
         $checks = [];
         $mandatorySatisfiedWeight = 0.0;
@@ -127,13 +113,13 @@ final class QualityEvaluationService
         foreach ($rules as $rule) {
             $checker = $this->findChecker($rule, $object);
             $satisfied = $checker->check($object, $rule);
-            $detail = ! $satisfied && $checker instanceof ExplainingRuleCheckerInterface ? $checker->explain($object, $rule) : null;
+            $detail = ! $satisfied && $checker instanceof \Portadesign\DataQualityBundle\Contract\ExplainingRuleCheckerInterface ? $checker->explain($object, $rule) : null;
 
             $level = (string) $rule->getRequirementLevel();
             $weight = (float) $rule->getWeight();
             $ruleName = (string) $rule->getDescription();
 
-            $checks[] = new QualityCheck(
+            $checks[] = new \Portadesign\DataQualityBundle\Dto\QualityCheck(
                 // getId() already returns ?string (a synthetic "objectId:index" composite for
                 // field-collection-backed rules) — cast only guards against the null case.
                 ruleId: (string) $rule->getId(),
@@ -164,7 +150,7 @@ final class QualityEvaluationService
         // unrounded `weight` values, so exact float equality is safe here.
         $mandatoryComplete = $mandatoryTotalWeight <= 0.0 || $mandatorySatisfiedWeight === $mandatoryTotalWeight;
 
-        return new QualityResult(
+        return new \Portadesign\DataQualityBundle\Dto\QualityResult(
             score: $score,
             mandatoryComplete: $mandatoryComplete,
             checks: $checks,
@@ -187,7 +173,7 @@ final class QualityEvaluationService
         }
 
         $fieldDefinition = $className !== null && $className !== ''
-            ? ClassDefinition::getByName($className)?->getFieldDefinition($targetKey)
+            ? \Pimcore\Model\DataObject\ClassDefinition::getByName($className)?->getFieldDefinition($targetKey)
             : null;
 
         if ($fieldDefinition !== null) {
@@ -223,7 +209,7 @@ final class QualityEvaluationService
         return $titles;
     }
 
-    private function findChecker(QualityConfigurationInterface $rule, Concrete $object): RuleCheckerInterface
+    private function findChecker(\Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface $rule, \Pimcore\Model\DataObject\Concrete $object): \Portadesign\DataQualityBundle\Contract\RuleCheckerInterface
     {
         foreach ($this->ruleCheckers as $checker) {
             if ($checker->supports($rule, $object)) {
@@ -231,7 +217,7 @@ final class QualityEvaluationService
             }
         }
 
-        throw new RuleConfigurationException(\sprintf(
+        throw new \Portadesign\DataQualityBundle\Exception\RuleConfigurationException(\sprintf(
             'No rule checker supports rule "%s" (targetKey "%s") against %s.',
             (string) $rule->getDescription(),
             (string) $rule->getTargetKey(),

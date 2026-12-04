@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle\Tests\Fixture;
 
-use Pimcore\Model\Element\AbstractElement;
-use Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface;
-
 /**
  * Stand-in for a generated DataQualityRule field-collection item: unlike FakeQualityRule
  * (immutable, used to feed rule checkers), this one exposes a mutable setDescription() so it can
@@ -14,12 +11,12 @@ use Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface;
  * "instanceof QualityConfigurationInterface && method_exists('setDescription')" shape the
  * listener checks for.
  */
-final class FakeMutableQualityRule implements QualityConfigurationInterface
+final class FakeMutableQualityRule implements \Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface
 {
     private ?string $description = null;
 
     /**
-     * @param list<AbstractElement> $dependentObjects
+     * @param list<\Pimcore\Model\Element\AbstractElement> $dependentObjects
      */
     public function __construct(
         private readonly ?string $id = '1',

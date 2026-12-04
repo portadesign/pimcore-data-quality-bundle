@@ -4,10 +4,6 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle\Tests\Fixture;
 
-use Pimcore\Model\DataObject\Concrete;
-use Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface;
-use Portadesign\DataQualityBundle\Contract\RuleCheckerInterface;
-
 /**
  * Rule checker double for QualityEvaluationService tests: `$supports` decides dispatch (real
  * checkers now decide via a targetKey membership test against the object; these tests only care
@@ -15,10 +11,10 @@ use Portadesign\DataQualityBundle\Contract\RuleCheckerInterface;
  * and returns a fixed/keyed satisfaction result so scoring math can be asserted independently of
  * any real checker implementation.
  */
-final class FakeRuleChecker implements RuleCheckerInterface
+final class FakeRuleChecker implements \Portadesign\DataQualityBundle\Contract\RuleCheckerInterface
 {
     /**
-     * @param \Closure(QualityConfigurationInterface, Concrete): bool $supports
+     * @param \Closure(\Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface, \Pimcore\Model\DataObject\Concrete): bool $supports
      * @param array<string, bool>                                    $resultsByRuleId
      */
     public function __construct(
@@ -27,12 +23,12 @@ final class FakeRuleChecker implements RuleCheckerInterface
     ) {
     }
 
-    public function supports(QualityConfigurationInterface $rule, Concrete $object): bool
+    public function supports(\Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface $rule, \Pimcore\Model\DataObject\Concrete $object): bool
     {
         return ($this->supports)($rule, $object);
     }
 
-    public function check(Concrete $object, QualityConfigurationInterface $rule): bool
+    public function check(\Pimcore\Model\DataObject\Concrete $object, \Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface $rule): bool
     {
         return $this->resultsByRuleId[(string) $rule->getId()] ?? false;
     }

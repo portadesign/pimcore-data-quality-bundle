@@ -25,7 +25,7 @@ final class ProfileReadiness
         public readonly string $status,
         public readonly ?int $profileId = null,
         public readonly ?string $profileName = null,
-        public readonly ?QualityResult $result = null,
+        public readonly ?\Portadesign\DataQualityBundle\Dto\QualityResult $result = null,
     ) {
     }
 

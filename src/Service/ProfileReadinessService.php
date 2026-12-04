@@ -4,13 +4,6 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle\Service;
 
-use Pimcore\Model\DataObject\Concrete;
-use Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface;
-use Portadesign\DataQualityBundle\Dto\ProfileReadiness;
-use Portadesign\DataQualityBundle\Dto\QualityProfile;
-use Portadesign\DataQualityBundle\Dto\QualityResult;
-use Psr\Log\LoggerInterface;
-
 /**
  * Readiness per category × channel combination. A combination is configured by every profile whose
  * scope lies within it: the profile for exactly that category and channel, and profiles for the
@@ -22,20 +15,20 @@ use Psr\Log\LoggerInterface;
 final class ProfileReadinessService
 {
     public function __construct(
-        private readonly QualityEvaluationService $evaluationService,
-        private readonly LoggerInterface $logger,
+        private readonly \Portadesign\DataQualityBundle\Service\QualityEvaluationService $evaluationService,
+        private readonly \Psr\Log\LoggerInterface $logger,
     ) {
     }
 
     /**
-     * @param list<Concrete>                      $categories
-     * @param list<Concrete>                      $channels
-     * @param list<QualityConfigurationInterface> $activeRules Pre-fetched via QualityConfigurationResolver::loadActiveRules().
-     * @param list<QualityProfile>                $profiles    Pre-fetched via QualityProfileResolver::loadProfiles().
+     * @param list<\Pimcore\Model\DataObject\Concrete>                      $categories
+     * @param list<\Pimcore\Model\DataObject\Concrete>                      $channels
+     * @param list<\Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface> $activeRules Pre-fetched via QualityConfigurationResolver::loadActiveRules().
+     * @param list<\Portadesign\DataQualityBundle\Dto\QualityProfile>                $profiles    Pre-fetched via QualityProfileResolver::loadProfiles().
      *
-     * @return list<ProfileReadiness>
+     * @return list<\Portadesign\DataQualityBundle\Dto\ProfileReadiness>
      */
-    public function evaluate(Concrete $object, array $categories, array $channels, array $activeRules, array $profiles): array
+    public function evaluate(\Pimcore\Model\DataObject\Concrete $object, array $categories, array $channels, array $activeRules, array $profiles): array
     {
         $readiness = [];
 
@@ -49,18 +42,18 @@ final class ProfileReadinessService
     }
 
     /**
-     * @param list<QualityConfigurationInterface> $activeRules
-     * @param list<QualityProfile>                $profiles
+     * @param list<\Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface> $activeRules
+     * @param list<\Portadesign\DataQualityBundle\Dto\QualityProfile>                $profiles
      */
-    public function evaluatePair(Concrete $object, Concrete $category, Concrete $channel, array $activeRules, array $profiles): ProfileReadiness
+    public function evaluatePair(\Pimcore\Model\DataObject\Concrete $object, \Pimcore\Model\DataObject\Concrete $category, \Pimcore\Model\DataObject\Concrete $channel, array $activeRules, array $profiles): \Portadesign\DataQualityBundle\Dto\ProfileReadiness
     {
         $pairIds = [(int) $category->getId(), (int) $channel->getId()];
-        $exact = \array_values(\array_filter($profiles, static fn (QualityProfile $profile): bool => $profile->hasExactScope($pairIds)));
-        $covering = \array_values(\array_filter($profiles, static fn (QualityProfile $profile): bool => $profile->appliesTo($pairIds)));
-        \usort($covering, static fn (QualityProfile $a, QualityProfile $b): int => \count($b->scopeObjects) <=> \count($a->scopeObjects));
-        $profileName = $covering !== [] ? \implode(' + ', \array_map(static fn (QualityProfile $profile): string => $profile->name, $covering)) : null;
+        $exact = \array_values(\array_filter($profiles, static fn (\Portadesign\DataQualityBundle\Dto\QualityProfile $profile): bool => $profile->hasExactScope($pairIds)));
+        $covering = \array_values(\array_filter($profiles, static fn (\Portadesign\DataQualityBundle\Dto\QualityProfile $profile): bool => $profile->appliesTo($pairIds)));
+        \usort($covering, static fn (\Portadesign\DataQualityBundle\Dto\QualityProfile $a, \Portadesign\DataQualityBundle\Dto\QualityProfile $b): int => \count($b->scopeObjects) <=> \count($a->scopeObjects));
+        $profileName = $covering !== [] ? \implode(' + ', \array_map(static fn (\Portadesign\DataQualityBundle\Dto\QualityProfile $profile): string => $profile->name, $covering)) : null;
 
-        $readiness = static fn (string $status, ?QualityProfile $profile = null, ?QualityResult $result = null): ProfileReadiness => new ProfileReadiness(
+        $readiness = static fn (string $status, ?\Portadesign\DataQualityBundle\Dto\QualityProfile $profile = null, ?\Portadesign\DataQualityBundle\Dto\QualityResult $result = null): \Portadesign\DataQualityBundle\Dto\ProfileReadiness => new \Portadesign\DataQualityBundle\Dto\ProfileReadiness(
             categoryId: (int) $category->getId(),
             categoryName: self::nameOf($category),
             channelId: (int) $channel->getId(),
@@ -72,11 +65,11 @@ final class ProfileReadinessService
         );
 
         if (\count($exact) > 1) {
-            return $readiness(ProfileReadiness::STATUS_AMBIGUOUS);
+            return $readiness(\Portadesign\DataQualityBundle\Dto\ProfileReadiness::STATUS_AMBIGUOUS);
         }
 
         if ($covering === []) {
-            return $readiness(ProfileReadiness::STATUS_NOT_CONFIGURED);
+            return $readiness(\Portadesign\DataQualityBundle\Dto\ProfileReadiness::STATUS_NOT_CONFIGURED);
         }
 
         $profile = $covering[0];
@@ -91,24 +84,24 @@ final class ProfileReadinessService
                 'exception' => $exception,
             ]);
 
-            return $readiness(ProfileReadiness::STATUS_ERROR, $profile);
+            return $readiness(\Portadesign\DataQualityBundle\Dto\ProfileReadiness::STATUS_ERROR, $profile);
         }
 
         $status = match (true) {
-            ! $result->configured, ! $this->hasProfileRequirement($result, $covering) => ProfileReadiness::STATUS_NOT_CONFIGURED,
-            $result->mandatoryComplete => ProfileReadiness::STATUS_READY,
-            default => ProfileReadiness::STATUS_INCOMPLETE,
+            ! $result->configured, ! $this->hasProfileRequirement($result, $covering) => \Portadesign\DataQualityBundle\Dto\ProfileReadiness::STATUS_NOT_CONFIGURED,
+            $result->mandatoryComplete => \Portadesign\DataQualityBundle\Dto\ProfileReadiness::STATUS_READY,
+            default => \Portadesign\DataQualityBundle\Dto\ProfileReadiness::STATUS_INCOMPLETE,
         };
 
         return $readiness($status, $profile, $result);
     }
 
     /**
-     * @param list<QualityProfile> $profiles
+     * @param list<\Portadesign\DataQualityBundle\Dto\QualityProfile> $profiles
      */
-    private function hasProfileRequirement(QualityResult $result, array $profiles): bool
+    private function hasProfileRequirement(\Portadesign\DataQualityBundle\Dto\QualityResult $result, array $profiles): bool
     {
-        $profileRuleIds = \array_merge(...\array_map(static fn (QualityProfile $profile): array => $profile->mandatoryRuleIds, $profiles));
+        $profileRuleIds = \array_merge(...\array_map(static fn (\Portadesign\DataQualityBundle\Dto\QualityProfile $profile): array => $profile->mandatoryRuleIds, $profiles));
 
         foreach ($result->checks as $check) {
             if ($check->level === 'mandatory' && \in_array($check->ruleId, $profileRuleIds, true)) {
@@ -119,7 +112,7 @@ final class ProfileReadinessService
         return false;
     }
 
-    private static function nameOf(Concrete $object): string
+    private static function nameOf(\Pimcore\Model\DataObject\Concrete $object): string
     {
         if (\method_exists($object, 'getName')) {
             $name = $object->getName();

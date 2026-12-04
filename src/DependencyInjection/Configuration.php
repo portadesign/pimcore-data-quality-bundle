@@ -4,17 +4,13 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle\DependencyInjection;
 
-use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
-use Symfony\Component\Config\Definition\Builder\TreeBuilder;
-use Symfony\Component\Config\Definition\ConfigurationInterface;
-
-class Configuration implements ConfigurationInterface
+class Configuration implements \Symfony\Component\Config\Definition\ConfigurationInterface
 {
-    public function getConfigTreeBuilder(): TreeBuilder
+    public function getConfigTreeBuilder(): \Symfony\Component\Config\Definition\Builder\TreeBuilder
     {
-        $treeBuilder = new TreeBuilder('portadesign_data_quality');
+        $treeBuilder = new \Symfony\Component\Config\Definition\Builder\TreeBuilder('portadesign_data_quality');
 
-        /** @var ArrayNodeDefinition $root */
+        /** @var \Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition $root */
         $root = $treeBuilder->getRootNode();
         $root->children()
             ->integerNode('classification_store_id')

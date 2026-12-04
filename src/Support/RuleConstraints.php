@@ -4,8 +4,6 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle\Support;
 
-use Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface;
-
 /**
  * Optional rule constraints. Read via method_exists() rather than QualityConfigurationInterface so
  * rules generated before a constraint field existed (and test doubles) keep working.
@@ -15,7 +13,7 @@ final class RuleConstraints
     /**
      * Maximum text length in characters, counted on plain text (see textLength()); null = no limit.
      */
-    public static function maxLength(QualityConfigurationInterface $rule): ?int
+    public static function maxLength(\Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface $rule): ?int
     {
         if (! \method_exists($rule, 'getMaxLength')) {
             return null;

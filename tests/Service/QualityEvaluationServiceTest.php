@@ -4,38 +4,25 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle\Tests\Service;
 
-use PHPUnit\Framework\TestCase;
-use Portadesign\DataQualityBundle\Contract\ClassificationStoreKeyResolverInterface;
-use Pimcore\Model\DataObject\Concrete;
-use Portadesign\DataQualityBundle\Contract\ExplainingRuleCheckerInterface;
-use Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface;
-use Portadesign\DataQualityBundle\Contract\RuleCheckerInterface;
-use Portadesign\DataQualityBundle\Exception\RuleConfigurationException;
-use Portadesign\DataQualityBundle\Resolver\QualityConfigurationResolver;
-use Portadesign\DataQualityBundle\Service\QualityEvaluationService;
-use Portadesign\DataQualityBundle\Tests\Fixture\FakeCoreFieldObject;
-use Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule;
-use Portadesign\DataQualityBundle\Tests\Fixture\FakeRuleChecker;
-
-final class QualityEvaluationServiceTest extends TestCase
+final class QualityEvaluationServiceTest extends \PHPUnit\Framework\TestCase
 {
     public function testScoreIsWeightedRatioOfSatisfiedMandatoryRules(): void
     {
         $rules = [
-            new FakeQualityRule(id: 1, targetType: 'coreField', requirementLevel: 'mandatory', weight: 3.0),
-            new FakeQualityRule(id: 2, targetType: 'coreField', requirementLevel: 'mandatory', weight: 1.0),
+            new \Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule(id: 1, targetType: 'coreField', requirementLevel: 'mandatory', weight: 3.0),
+            new \Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule(id: 2, targetType: 'coreField', requirementLevel: 'mandatory', weight: 1.0),
             // recommended rule: reported, but excluded from the score
-            new FakeQualityRule(id: 3, targetType: 'coreField', requirementLevel: 'recommended', weight: 5.0),
+            new \Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule(id: 3, targetType: 'coreField', requirementLevel: 'recommended', weight: 5.0),
         ];
 
-        $checker = new FakeRuleChecker(static fn (): bool => true, [
+        $checker = new \Portadesign\DataQualityBundle\Tests\Fixture\FakeRuleChecker(static fn (): bool => true, [
             '1' => true,  // satisfied, weight 3
             '2' => false, // unsatisfied, weight 1
             '3' => false, // recommended, irrelevant to score
         ]);
 
         $service = $this->makeService($rules, [$checker]);
-        $result = $service->evaluate(new FakeCoreFieldObject());
+        $result = $service->evaluate(new \Portadesign\DataQualityBundle\Tests\Fixture\FakeCoreFieldObject());
 
         // 3 / (3 + 1) * 100 = 75.0
         self::assertSame(75.0, $result->score);
@@ -46,14 +33,14 @@ final class QualityEvaluationServiceTest extends TestCase
     public function testAllMandatoryRulesSatisfiedScoresOneHundred(): void
     {
         $rules = [
-            new FakeQualityRule(id: 1, targetType: 'coreField', requirementLevel: 'mandatory', weight: 2.0),
-            new FakeQualityRule(id: 2, targetType: 'coreField', requirementLevel: 'mandatory', weight: 2.0),
+            new \Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule(id: 1, targetType: 'coreField', requirementLevel: 'mandatory', weight: 2.0),
+            new \Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule(id: 2, targetType: 'coreField', requirementLevel: 'mandatory', weight: 2.0),
         ];
 
-        $checker = new FakeRuleChecker(static fn (): bool => true, ['1' => true, '2' => true]);
+        $checker = new \Portadesign\DataQualityBundle\Tests\Fixture\FakeRuleChecker(static fn (): bool => true, ['1' => true, '2' => true]);
 
         $service = $this->makeService($rules, [$checker]);
-        $result = $service->evaluate(new FakeCoreFieldObject());
+        $result = $service->evaluate(new \Portadesign\DataQualityBundle\Tests\Fixture\FakeCoreFieldObject());
 
         self::assertSame(100.0, $result->score);
         self::assertTrue($result->mandatoryComplete);
@@ -62,14 +49,14 @@ final class QualityEvaluationServiceTest extends TestCase
     public function testNoMandatoryRulesResolvedScoresOneHundred(): void
     {
         $rules = [
-            new FakeQualityRule(id: 1, targetType: 'coreField', requirementLevel: 'recommended', weight: 1.0),
-            new FakeQualityRule(id: 2, targetType: 'coreField', requirementLevel: 'optional', weight: 1.0),
+            new \Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule(id: 1, targetType: 'coreField', requirementLevel: 'recommended', weight: 1.0),
+            new \Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule(id: 2, targetType: 'coreField', requirementLevel: 'optional', weight: 1.0),
         ];
 
-        $checker = new FakeRuleChecker(static fn (): bool => true, ['1' => false, '2' => false]);
+        $checker = new \Portadesign\DataQualityBundle\Tests\Fixture\FakeRuleChecker(static fn (): bool => true, ['1' => false, '2' => false]);
 
         $service = $this->makeService($rules, [$checker]);
-        $result = $service->evaluate(new FakeCoreFieldObject());
+        $result = $service->evaluate(new \Portadesign\DataQualityBundle\Tests\Fixture\FakeCoreFieldObject());
 
         self::assertSame(100.0, $result->score);
         self::assertTrue($result->mandatoryComplete);
@@ -79,7 +66,7 @@ final class QualityEvaluationServiceTest extends TestCase
     public function testNoRulesResolvedAtAllScoresOneHundred(): void
     {
         $service = $this->makeService([], []);
-        $result = $service->evaluate(new FakeCoreFieldObject());
+        $result = $service->evaluate(new \Portadesign\DataQualityBundle\Tests\Fixture\FakeCoreFieldObject());
 
         self::assertSame(100.0, $result->score);
         self::assertTrue($result->mandatoryComplete);
@@ -92,14 +79,14 @@ final class QualityEvaluationServiceTest extends TestCase
         // decimals, but one mandatory rule is still genuinely unmet. mandatoryComplete must reflect
         // the exact (pre-rounding) comparison, not the rounded score.
         $rules = [
-            new FakeQualityRule(id: 1, targetType: 'coreField', requirementLevel: 'mandatory', weight: 20000.0),
-            new FakeQualityRule(id: 2, targetType: 'coreField', requirementLevel: 'mandatory', weight: 1.0),
+            new \Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule(id: 1, targetType: 'coreField', requirementLevel: 'mandatory', weight: 20000.0),
+            new \Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule(id: 2, targetType: 'coreField', requirementLevel: 'mandatory', weight: 1.0),
         ];
 
-        $checker = new FakeRuleChecker(static fn (): bool => true, ['1' => true, '2' => false]);
+        $checker = new \Portadesign\DataQualityBundle\Tests\Fixture\FakeRuleChecker(static fn (): bool => true, ['1' => true, '2' => false]);
 
         $service = $this->makeService($rules, [$checker]);
-        $result = $service->evaluate(new FakeCoreFieldObject());
+        $result = $service->evaluate(new \Portadesign\DataQualityBundle\Tests\Fixture\FakeCoreFieldObject());
 
         self::assertSame(100.0, $result->score);
         self::assertFalse($result->mandatoryComplete);
@@ -108,15 +95,15 @@ final class QualityEvaluationServiceTest extends TestCase
     public function testScoreRoundsToTwoDecimals(): void
     {
         $rules = [
-            new FakeQualityRule(id: 1, targetType: 'coreField', requirementLevel: 'mandatory', weight: 1.0),
-            new FakeQualityRule(id: 2, targetType: 'coreField', requirementLevel: 'mandatory', weight: 1.0),
-            new FakeQualityRule(id: 3, targetType: 'coreField', requirementLevel: 'mandatory', weight: 1.0),
+            new \Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule(id: 1, targetType: 'coreField', requirementLevel: 'mandatory', weight: 1.0),
+            new \Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule(id: 2, targetType: 'coreField', requirementLevel: 'mandatory', weight: 1.0),
+            new \Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule(id: 3, targetType: 'coreField', requirementLevel: 'mandatory', weight: 1.0),
         ];
 
-        $checker = new FakeRuleChecker(static fn (): bool => true, ['1' => true, '2' => false, '3' => false]);
+        $checker = new \Portadesign\DataQualityBundle\Tests\Fixture\FakeRuleChecker(static fn (): bool => true, ['1' => true, '2' => false, '3' => false]);
 
         $service = $this->makeService($rules, [$checker]);
-        $result = $service->evaluate(new FakeCoreFieldObject());
+        $result = $service->evaluate(new \Portadesign\DataQualityBundle\Tests\Fixture\FakeCoreFieldObject());
 
         // 1 / 3 * 100 = 33.333... -> 33.33
         self::assertSame(33.33, $result->score);
@@ -124,17 +111,17 @@ final class QualityEvaluationServiceTest extends TestCase
 
     public function testResultIsConfiguredOnlyWhenAMandatoryRuleCarriesWeight(): void
     {
-        $checker = new FakeRuleChecker(static fn (): bool => true, ['1' => true, '2' => true, '3' => true]);
+        $checker = new \Portadesign\DataQualityBundle\Tests\Fixture\FakeRuleChecker(static fn (): bool => true, ['1' => true, '2' => true, '3' => true]);
 
         $withMandatory = $this->makeService([
-            new FakeQualityRule(id: 1, requirementLevel: 'mandatory', weight: 1.0),
-        ], [$checker])->evaluate(new FakeCoreFieldObject());
+            new \Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule(id: 1, requirementLevel: 'mandatory', weight: 1.0),
+        ], [$checker])->evaluate(new \Portadesign\DataQualityBundle\Tests\Fixture\FakeCoreFieldObject());
         $recommendedOnly = $this->makeService([
-            new FakeQualityRule(id: 2, requirementLevel: 'recommended', weight: 1.0),
-        ], [$checker])->evaluate(new FakeCoreFieldObject());
+            new \Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule(id: 2, requirementLevel: 'recommended', weight: 1.0),
+        ], [$checker])->evaluate(new \Portadesign\DataQualityBundle\Tests\Fixture\FakeCoreFieldObject());
         $zeroWeightMandatory = $this->makeService([
-            new FakeQualityRule(id: 3, requirementLevel: 'mandatory', weight: 0.0),
-        ], [$checker])->evaluate(new FakeCoreFieldObject());
+            new \Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule(id: 3, requirementLevel: 'mandatory', weight: 0.0),
+        ], [$checker])->evaluate(new \Portadesign\DataQualityBundle\Tests\Fixture\FakeCoreFieldObject());
 
         self::assertTrue($withMandatory->configured);
         self::assertFalse($recommendedOnly->configured);
@@ -143,30 +130,30 @@ final class QualityEvaluationServiceTest extends TestCase
 
     public function testFailedCheckCarriesTheExplainingCheckersDetailOnly(): void
     {
-        $explaining = new class implements ExplainingRuleCheckerInterface {
-            public function supports(QualityConfigurationInterface $rule, Concrete $object): bool
+        $explaining = new class implements \Portadesign\DataQualityBundle\Contract\ExplainingRuleCheckerInterface {
+            public function supports(\Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface $rule, \Pimcore\Model\DataObject\Concrete $object): bool
             {
                 return $rule->getTargetKey() === 'explained';
             }
 
-            public function check(Concrete $object, QualityConfigurationInterface $rule): bool
+            public function check(\Pimcore\Model\DataObject\Concrete $object, \Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface $rule): bool
             {
                 return $rule->getId() === 'passes';
             }
 
-            public function explain(Concrete $object, QualityConfigurationInterface $rule): ?string
+            public function explain(\Pimcore\Model\DataObject\Concrete $object, \Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface $rule): ?string
             {
                 return 'explanation of ' . $rule->getId();
             }
         };
-        $plain = new FakeRuleChecker(static fn (QualityConfigurationInterface $rule): bool => $rule->getTargetKey() === 'plain', ['plainFails' => false]);
+        $plain = new \Portadesign\DataQualityBundle\Tests\Fixture\FakeRuleChecker(static fn (\Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface $rule): bool => $rule->getTargetKey() === 'plain', ['plainFails' => false]);
         $rules = [
-            new FakeQualityRule(id: 'fails', targetKey: 'explained'),
-            new FakeQualityRule(id: 'passes', targetKey: 'explained'),
-            new FakeQualityRule(id: 'plainFails', targetKey: 'plain'),
+            new \Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule(id: 'fails', targetKey: 'explained'),
+            new \Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule(id: 'passes', targetKey: 'explained'),
+            new \Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule(id: 'plainFails', targetKey: 'plain'),
         ];
 
-        $checks = $this->makeService($rules, [$explaining, $plain])->evaluate(new FakeCoreFieldObject())->toArray()['checks'];
+        $checks = $this->makeService($rules, [$explaining, $plain])->evaluate(new \Portadesign\DataQualityBundle\Tests\Fixture\FakeCoreFieldObject())->toArray()['checks'];
 
         self::assertSame(
             ['fails' => 'explanation of fails', 'passes' => null, 'plainFails' => null],
@@ -177,31 +164,31 @@ final class QualityEvaluationServiceTest extends TestCase
     public function testUnsupportedRuleThrowsRuleConfigurationException(): void
     {
         $rules = [
-            new FakeQualityRule(id: 1, requirementLevel: 'mandatory'),
+            new \Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule(id: 1, requirementLevel: 'mandatory'),
         ];
 
         // The only registered checker declines to support this rule.
-        $checker = new FakeRuleChecker(static fn (): bool => false, ['1' => true]);
+        $checker = new \Portadesign\DataQualityBundle\Tests\Fixture\FakeRuleChecker(static fn (): bool => false, ['1' => true]);
 
         $service = $this->makeService($rules, [$checker]);
 
-        $this->expectException(RuleConfigurationException::class);
+        $this->expectException(\Portadesign\DataQualityBundle\Exception\RuleConfigurationException::class);
 
-        $service->evaluate(new FakeCoreFieldObject());
+        $service->evaluate(new \Portadesign\DataQualityBundle\Tests\Fixture\FakeCoreFieldObject());
     }
 
     /**
-     * @param list<FakeQualityRule> $rules
-     * @param list<RuleCheckerInterface> $checkers
+     * @param list<\Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule> $rules
+     * @param list<\Portadesign\DataQualityBundle\Contract\RuleCheckerInterface> $checkers
      */
-    private function makeService(array $rules, array $checkers): QualityEvaluationService
+    private function makeService(array $rules, array $checkers): \Portadesign\DataQualityBundle\Service\QualityEvaluationService
     {
-        $resolver = $this->createStub(QualityConfigurationResolver::class);
+        $resolver = $this->createStub(\Portadesign\DataQualityBundle\Resolver\QualityConfigurationResolver::class);
         $resolver->method('resolve')->willReturn($rules);
 
-        $keyResolver = $this->createStub(ClassificationStoreKeyResolverInterface::class);
+        $keyResolver = $this->createStub(\Portadesign\DataQualityBundle\Contract\ClassificationStoreKeyResolverInterface::class);
         $keyResolver->method('listActiveKeys')->willReturn([]);
 
-        return new QualityEvaluationService($checkers, $resolver, $keyResolver, 1);
+        return new \Portadesign\DataQualityBundle\Service\QualityEvaluationService($checkers, $resolver, $keyResolver, 1);
     }
 }

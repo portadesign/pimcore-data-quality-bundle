@@ -4,16 +4,11 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle\Tests\OptionProvider;
 
-use PHPUnit\Framework\TestCase;
-use Pimcore\Model\DataObject\ClassDefinition\Data\Select;
-use Portadesign\DataQualityBundle\OptionProvider\QualityGateTransitionOptionsProvider;
-use Portadesign\DataQualityBundle\Tests\Fixture\FakeWorkflowTransitionCatalog;
-
-final class QualityGateTransitionOptionsProviderTest extends TestCase
+final class QualityGateTransitionOptionsProviderTest extends \PHPUnit\Framework\TestCase
 {
     public function testOptionsAreWorkflowTransitionPairsOfTheTargetClass(): void
     {
-        $catalog = new FakeWorkflowTransitionCatalog([
+        $catalog = new \Portadesign\DataQualityBundle\Tests\Fixture\FakeWorkflowTransitionCatalog([
             ['workflow' => 'product', 'workflowLabel' => 'Product', 'transition' => 'publish', 'label' => 'Publish'],
         ]);
         $owner = new class () {
@@ -23,7 +18,7 @@ final class QualityGateTransitionOptionsProviderTest extends TestCase
             }
         };
 
-        $options = (new QualityGateTransitionOptionsProvider($catalog))->getOptions(['object' => $owner], new Select());
+        $options = (new \Portadesign\DataQualityBundle\OptionProvider\QualityGateTransitionOptionsProvider($catalog))->getOptions(['object' => $owner], new \Pimcore\Model\DataObject\ClassDefinition\Data\Select());
 
         self::assertSame([['key' => 'Product › Publish', 'value' => 'product:publish']], $options);
         self::assertSame(['Product'], $catalog->requestedClassNames);
@@ -31,9 +26,9 @@ final class QualityGateTransitionOptionsProviderTest extends TestCase
 
     public function testListsAllWorkflowsWithoutTargetClass(): void
     {
-        $catalog = new FakeWorkflowTransitionCatalog();
+        $catalog = new \Portadesign\DataQualityBundle\Tests\Fixture\FakeWorkflowTransitionCatalog();
 
-        (new QualityGateTransitionOptionsProvider($catalog))->getOptions([], new Select());
+        (new \Portadesign\DataQualityBundle\OptionProvider\QualityGateTransitionOptionsProvider($catalog))->getOptions([], new \Pimcore\Model\DataObject\ClassDefinition\Data\Select());
 
         self::assertSame([null], $catalog->requestedClassNames);
     }

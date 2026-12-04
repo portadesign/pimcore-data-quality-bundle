@@ -4,21 +4,13 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle\EventSubscriber;
 
-use Pimcore\Model\DataObject\Concrete;
-use Portadesign\DataQualityBundle\Dto\QualityCheck;
-use Portadesign\DataQualityBundle\Service\QualityGateEvaluator;
-use Psr\Log\LoggerInterface;
-use Symfony\Component\EventDispatcher\EventSubscriberInterface;
-use Symfony\Component\Workflow\Event\GuardEvent;
-use Symfony\Component\Workflow\TransitionBlocker;
-
-final class QualityGateGuardSubscriber implements EventSubscriberInterface
+final class QualityGateGuardSubscriber implements \Symfony\Component\EventDispatcher\EventSubscriberInterface
 {
     public const string BLOCKER_CODE = 'dq_gate';
 
     public function __construct(
-        private readonly QualityGateEvaluator $gateEvaluator,
-        private readonly LoggerInterface $logger,
+        private readonly \Portadesign\DataQualityBundle\Service\QualityGateEvaluator $gateEvaluator,
+        private readonly \Psr\Log\LoggerInterface $logger,
     ) {
     }
 
@@ -27,11 +19,11 @@ final class QualityGateGuardSubscriber implements EventSubscriberInterface
         return ['workflow.guard' => 'onGuard'];
     }
 
-    public function onGuard(GuardEvent $event): void
+    public function onGuard(\Symfony\Component\Workflow\Event\GuardEvent $event): void
     {
         $subject = $event->getSubject();
 
-        if (! $subject instanceof Concrete) {
+        if (! $subject instanceof \Pimcore\Model\DataObject\Concrete) {
             return;
         }
 
@@ -45,7 +37,7 @@ final class QualityGateGuardSubscriber implements EventSubscriberInterface
                 'message' => $exception->getMessage(),
                 'exception' => $exception,
             ]);
-            $event->addTransitionBlocker(new TransitionBlocker('Quality gate could not be evaluated.', self::BLOCKER_CODE, ['failedChecks' => []]));
+            $event->addTransitionBlocker(new \Symfony\Component\Workflow\TransitionBlocker('Quality gate could not be evaluated.', self::BLOCKER_CODE, ['failedChecks' => []]));
 
             return;
         }
@@ -56,13 +48,13 @@ final class QualityGateGuardSubscriber implements EventSubscriberInterface
 
         $failedChecks = $result->failedChecks();
 
-        $event->addTransitionBlocker(new TransitionBlocker(
+        $event->addTransitionBlocker(new \Symfony\Component\Workflow\TransitionBlocker(
             \sprintf('Missing: %s.', \implode(', ', \array_map(
-                static fn (QualityCheck $check): string => $check->label !== '' ? $check->label : $check->ruleName,
+                static fn (\Portadesign\DataQualityBundle\Dto\QualityCheck $check): string => $check->label !== '' ? $check->label : $check->ruleName,
                 $failedChecks,
             ))),
             self::BLOCKER_CODE,
-            ['failedChecks' => \array_map(static fn (QualityCheck $check): array => $check->toArray(), $failedChecks)],
+            ['failedChecks' => \array_map(static fn (\Portadesign\DataQualityBundle\Dto\QualityCheck $check): array => $check->toArray(), $failedChecks)],
         ));
     }
 }

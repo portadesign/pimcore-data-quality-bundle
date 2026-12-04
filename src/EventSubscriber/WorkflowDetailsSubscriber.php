@@ -4,35 +4,25 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle\EventSubscriber;
 
-use Pimcore\Bundle\StudioBackendBundle\Workflow\Event\PreResponse\WorkflowDetailsEvent;
-use Pimcore\Model\DataObject\Concrete;
-use Pimcore\Workflow\Manager;
-use Pimcore\Workflow\Transition as PimcoreTransition;
-use Psr\Log\LoggerInterface;
-use Symfony\Component\EventDispatcher\EventSubscriberInterface;
-use Symfony\Component\HttpFoundation\RequestStack;
-use Symfony\Component\Workflow\Transition;
-use Symfony\Component\Workflow\WorkflowInterface;
-
-final class WorkflowDetailsSubscriber implements EventSubscriberInterface
+final class WorkflowDetailsSubscriber implements \Symfony\Component\EventDispatcher\EventSubscriberInterface
 {
     public const string ATTRIBUTE = 'blockedTransitions';
 
     private const array DATA_OBJECT_ELEMENT_TYPES = ['data-object', 'object'];
 
     public function __construct(
-        private readonly Manager $workflowManager,
-        private readonly RequestStack $requestStack,
-        private readonly LoggerInterface $logger,
+        private readonly \Pimcore\Workflow\Manager $workflowManager,
+        private readonly \Symfony\Component\HttpFoundation\RequestStack $requestStack,
+        private readonly \Psr\Log\LoggerInterface $logger,
     ) {
     }
 
     public static function getSubscribedEvents(): array
     {
-        return [WorkflowDetailsEvent::EVENT_NAME => 'onWorkflowDetails'];
+        return [\Pimcore\Bundle\StudioBackendBundle\Workflow\Event\PreResponse\WorkflowDetailsEvent::EVENT_NAME => 'onWorkflowDetails'];
     }
 
-    public function onWorkflowDetails(WorkflowDetailsEvent $event): void
+    public function onWorkflowDetails(\Pimcore\Bundle\StudioBackendBundle\Workflow\Event\PreResponse\WorkflowDetailsEvent $event): void
     {
         $subject = $this->resolveSubject();
 
@@ -66,10 +56,10 @@ final class WorkflowDetailsSubscriber implements EventSubscriberInterface
      *
      * @return list<array{name: string, label: string, blockers: list<array{code: string, message: string, parameters: array<string, mixed>}>}>
      */
-    public function collectBlockedTransitions(WorkflowInterface $workflow, object $subject): array
+    public function collectBlockedTransitions(\Symfony\Component\Workflow\WorkflowInterface $workflow, object $subject): array
     {
         $places = \array_keys($workflow->getMarking($subject)->getPlaces());
-        $enabled = \array_map(static fn (Transition $transition): string => $transition->getName(), $workflow->getEnabledTransitions($subject));
+        $enabled = \array_map(static fn (\Symfony\Component\Workflow\Transition $transition): string => $transition->getName(), $workflow->getEnabledTransitions($subject));
         $blocked = [];
 
         foreach ($workflow->getDefinition()->getTransitions() as $transition) {
@@ -91,7 +81,7 @@ final class WorkflowDetailsSubscriber implements EventSubscriberInterface
 
             $blocked[$name] = [
                 'name' => $name,
-                'label' => $transition instanceof PimcoreTransition ? $transition->getLabel() : $name,
+                'label' => $transition instanceof \Pimcore\Workflow\Transition ? $transition->getLabel() : $name,
                 'blockers' => $blockers,
             ];
         }
@@ -99,7 +89,7 @@ final class WorkflowDetailsSubscriber implements EventSubscriberInterface
         return \array_values($blocked);
     }
 
-    private function resolveSubject(): ?Concrete
+    private function resolveSubject(): ?\Pimcore\Model\DataObject\Concrete
     {
         $request = $this->requestStack->getCurrentRequest();
 
@@ -107,8 +97,8 @@ final class WorkflowDetailsSubscriber implements EventSubscriberInterface
             return null;
         }
 
-        $subject = Concrete::getById($request->query->getInt('elementId'));
+        $subject = \Pimcore\Model\DataObject\Concrete::getById($request->query->getInt('elementId'));
 
-        return $subject instanceof Concrete ? $subject : null;
+        return $subject instanceof \Pimcore\Model\DataObject\Concrete ? $subject : null;
     }
 }

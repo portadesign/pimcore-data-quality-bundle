@@ -4,25 +4,6 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle\Controller;
 
-use Pimcore\Model\DataObject\Concrete;
-use Pimcore\Model\DataObject\Product;
-use Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface;
-use Portadesign\DataQualityBundle\Dto\GateResult;
-use Portadesign\DataQualityBundle\Dto\ProfileReadiness;
-use Portadesign\DataQualityBundle\Dto\QualityResult;
-use Portadesign\DataQualityBundle\Installer;
-use Portadesign\DataQualityBundle\Resolver\QualityConfigurationResolver;
-use Portadesign\DataQualityBundle\Resolver\QualityProfileResolver;
-use Portadesign\DataQualityBundle\Service\ProfileReadinessService;
-use Portadesign\DataQualityBundle\Service\QualityEvaluationService;
-use Portadesign\DataQualityBundle\Service\QualityGateEvaluator;
-use Psr\Log\LoggerInterface;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Symfony\Component\HttpFoundation\JsonResponse;
-use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Security\Http\Attribute\IsGranted;
-
 /**
  * Read-only live quality report for a single Product: an "overall" score (rules scoped to no
  * particular channel/category), plus one score per channel/category the product is actually
@@ -31,30 +12,30 @@ use Symfony\Component\Security\Http\Attribute\IsGranted;
  * ProductQualityPostUpdateListener, which is what maintains the `portadesign_quality_scores`
  * table on save.
  */
-#[Route(path: '/pimcore-studio/api/quality-bundle', name: 'portadesign_data_quality_')]
-#[IsGranted(Installer::PERMISSION_KEY)]
-class QualityReportController extends AbstractController
+#[\Symfony\Component\Routing\Attribute\Route(path: '/pimcore-studio/api/quality-bundle', name: 'portadesign_data_quality_')]
+#[\Symfony\Component\Security\Http\Attribute\IsGranted(\Portadesign\DataQualityBundle\Installer::PERMISSION_KEY)]
+class QualityReportController extends \Symfony\Bundle\FrameworkBundle\Controller\AbstractController
 {
     public function __construct(
-        private readonly QualityEvaluationService $evaluationService,
-        private readonly QualityConfigurationResolver $resolver,
-        private readonly LoggerInterface $logger,
-        #[Autowire('%portadesign_data_quality.channel_relation_field_name%')]
+        private readonly \Portadesign\DataQualityBundle\Service\QualityEvaluationService $evaluationService,
+        private readonly \Portadesign\DataQualityBundle\Resolver\QualityConfigurationResolver $resolver,
+        private readonly \Psr\Log\LoggerInterface $logger,
+        #[\Symfony\Component\DependencyInjection\Attribute\Autowire('%portadesign_data_quality.channel_relation_field_name%')]
         private readonly ?string $channelRelationFieldName,
-        #[Autowire('%portadesign_data_quality.category_relation_field_name%')]
+        #[\Symfony\Component\DependencyInjection\Attribute\Autowire('%portadesign_data_quality.category_relation_field_name%')]
         private readonly string $categoryRelationFieldName,
-        private readonly QualityGateEvaluator $gateEvaluator,
-        private readonly QualityProfileResolver $profileResolver,
-        private readonly ProfileReadinessService $profileReadinessService,
+        private readonly \Portadesign\DataQualityBundle\Service\QualityGateEvaluator $gateEvaluator,
+        private readonly \Portadesign\DataQualityBundle\Resolver\QualityProfileResolver $profileResolver,
+        private readonly \Portadesign\DataQualityBundle\Service\ProfileReadinessService $profileReadinessService,
     ) {
     }
 
-    #[Route('/objects/{id}/report', name: 'report', methods: ['GET'], requirements: ['id' => '\d+'])]
-    public function report(int $id): JsonResponse
+    #[\Symfony\Component\Routing\Attribute\Route('/objects/{id}/report', name: 'report', methods: ['GET'], requirements: ['id' => '\d+'])]
+    public function report(int $id): \Symfony\Component\HttpFoundation\JsonResponse
     {
-        $object = Concrete::getById($id);
+        $object = \Pimcore\Model\DataObject\Concrete::getById($id);
 
-        if (! $object instanceof Product) {
+        if (! $object instanceof \Pimcore\Model\DataObject\Product) {
             return $this->json(['error' => \sprintf('Product #%d not found', $id)], 404);
         }
 
@@ -69,7 +50,7 @@ class QualityReportController extends AbstractController
      *
      * @return array{overall: array<string, mixed>, byChannel: list<array<string, mixed>>, byCategory: list<array<string, mixed>>, byProfile: list<array<string, mixed>>, gates: list<array<string, mixed>>}
      */
-    public function buildReport(Product $object): array
+    public function buildReport(\Pimcore\Model\DataObject\Product $object): array
     {
         $activeRules = $this->resolver->loadActiveRules('Product');
 
@@ -117,8 +98,8 @@ class QualityReportController extends AbstractController
             'overall' => $this->annotateGates([...$overall->toArray(), 'channelId' => null, 'categoryId' => null], $gates),
             'byChannel' => \array_map(fn (array $result): array => $this->annotateGates($result, $gates), $byChannel),
             'byCategory' => \array_map(fn (array $result): array => $this->annotateGates($result, $gates), $byCategory),
-            'byProfile' => \array_map(fn (ProfileReadiness $readiness): array => $this->annotateGates($readiness->toArray(), $gates), $byProfile),
-            'gates' => \array_map(static fn (GateResult $gate): array => $gate->toArray(), $gates),
+            'byProfile' => \array_map(fn (\Portadesign\DataQualityBundle\Dto\ProfileReadiness $readiness): array => $this->annotateGates($readiness->toArray(), $gates), $byProfile),
+            'gates' => \array_map(static fn (\Portadesign\DataQualityBundle\Dto\GateResult $gate): array => $gate->toArray(), $gates),
         ];
     }
 
@@ -126,10 +107,10 @@ class QualityReportController extends AbstractController
      * A single misconfigured rule must not take down the whole report; logs and degrades to a 0%
      * result instead of propagating.
      *
-     * @param list<Concrete>                      $allScopeObjects
-     * @param list<QualityConfigurationInterface> $activeRules
+     * @param list<\Pimcore\Model\DataObject\Concrete>                      $allScopeObjects
+     * @param list<\Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface> $activeRules
      */
-    private function evaluateSafely(Product $object, array $allScopeObjects, ?Concrete $scopeObject, array $activeRules, string $scopeType): QualityResult
+    private function evaluateSafely(\Pimcore\Model\DataObject\Product $object, array $allScopeObjects, ?\Pimcore\Model\DataObject\Concrete $scopeObject, array $activeRules, string $scopeType): \Portadesign\DataQualityBundle\Dto\QualityResult
     {
         try {
             return $this->evaluationService->evaluateForScope($object, $allScopeObjects, $scopeObject, $activeRules);
@@ -141,7 +122,7 @@ class QualityReportController extends AbstractController
                 'exception' => $exception,
             ]);
 
-            return new QualityResult(
+            return new \Portadesign\DataQualityBundle\Dto\QualityResult(
                 score: 0.0,
                 mandatoryComplete: false,
                 checks: [],
@@ -150,9 +131,9 @@ class QualityReportController extends AbstractController
     }
 
     /**
-     * @return list<GateResult>
+     * @return list<\Portadesign\DataQualityBundle\Dto\GateResult>
      */
-    private function evaluateGatesSafely(Product $object): array
+    private function evaluateGatesSafely(\Pimcore\Model\DataObject\Product $object): array
     {
         try {
             return $this->gateEvaluator->evaluateAll($object);
@@ -169,7 +150,7 @@ class QualityReportController extends AbstractController
 
     /**
      * @param array<string, mixed> $result
-     * @param list<GateResult>     $gates
+     * @param list<\Portadesign\DataQualityBundle\Dto\GateResult>     $gates
      *
      * @return array<string, mixed>
      */
@@ -196,9 +177,9 @@ class QualityReportController extends AbstractController
     }
 
     /**
-     * @return list<Concrete>
+     * @return list<\Pimcore\Model\DataObject\Concrete>
      */
-    private function getRelations(Product $product, ?string $fieldName): array
+    private function getRelations(\Pimcore\Model\DataObject\Product $product, ?string $fieldName): array
     {
         if ($fieldName === null || $fieldName === '') {
             return [];
@@ -218,7 +199,7 @@ class QualityReportController extends AbstractController
         $relations = [];
 
         foreach ((array) $product->{$getter}() as $relation) {
-            if ($relation instanceof Concrete) {
+            if ($relation instanceof \Pimcore\Model\DataObject\Concrete) {
                 $relations[] = $relation;
             }
         }
@@ -226,7 +207,7 @@ class QualityReportController extends AbstractController
         return $relations;
     }
 
-    private function getRelationName(Concrete $relation): string
+    private function getRelationName(\Pimcore\Model\DataObject\Concrete $relation): string
     {
         if (\method_exists($relation, 'getName')) {
             $name = $relation->getName();

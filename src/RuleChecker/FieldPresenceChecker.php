@@ -4,41 +4,32 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle\RuleChecker;
 
-use Pimcore\Model\DataObject\Concrete;
-use Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface;
-use Portadesign\DataQualityBundle\Contract\ExplainingRuleCheckerInterface;
-use Portadesign\DataQualityBundle\Contract\ValidLanguageProviderInterface;
-use Portadesign\DataQualityBundle\Exception\RuleConfigurationException;
-use Portadesign\DataQualityBundle\Service\RuleProblemTranslator;
-use Portadesign\DataQualityBundle\Support\RuleConstraints;
-use Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag;
-
 // Higher priority than ClassificationStoreKeyPresenceChecker: core-field names and Classification
 // Store key codes aren't expected to collide, but this is the deterministic tiebreak if they ever do.
-#[AutoconfigureTag('quality.rule_checker', ['priority' => 20])]
-final class FieldPresenceChecker implements ExplainingRuleCheckerInterface
+#[\Symfony\Component\DependencyInjection\Attribute\AutoconfigureTag('quality.rule_checker', ['priority' => 20])]
+final class FieldPresenceChecker implements \Portadesign\DataQualityBundle\Contract\ExplainingRuleCheckerInterface
 {
-    use PresenceCheckTrait;
+    use \Portadesign\DataQualityBundle\RuleChecker\PresenceCheckTrait;
 
     public function __construct(
-        private readonly ValidLanguageProviderInterface $languageProvider,
-        private readonly RuleProblemTranslator $problems = new RuleProblemTranslator(),
+        private readonly \Portadesign\DataQualityBundle\Contract\ValidLanguageProviderInterface $languageProvider,
+        private readonly \Portadesign\DataQualityBundle\Service\RuleProblemTranslator $problems = new \Portadesign\DataQualityBundle\Service\RuleProblemTranslator(),
     ) {
     }
 
-    public function supports(QualityConfigurationInterface $rule, Concrete $object): bool
+    public function supports(\Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface $rule, \Pimcore\Model\DataObject\Concrete $object): bool
     {
         $targetKey = $rule->getTargetKey();
 
         return $targetKey !== null && $targetKey !== '' && \method_exists($object, 'get' . \ucfirst($targetKey));
     }
 
-    public function check(Concrete $object, QualityConfigurationInterface $rule): bool
+    public function check(\Pimcore\Model\DataObject\Concrete $object, \Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface $rule): bool
     {
         $targetKey = $rule->getTargetKey();
 
         if ($targetKey === null || $targetKey === '') {
-            throw new RuleConfigurationException(\sprintf(
+            throw new \Portadesign\DataQualityBundle\Exception\RuleConfigurationException(\sprintf(
                 'Rule "%s" is of targetType "coreField" but has no targetKey configured.',
                 (string) $rule->getDescription(),
             ));
@@ -47,7 +38,7 @@ final class FieldPresenceChecker implements ExplainingRuleCheckerInterface
         $getter = 'get' . \ucfirst($targetKey);
 
         if (! \method_exists($object, $getter)) {
-            throw new RuleConfigurationException(\sprintf(
+            throw new \Portadesign\DataQualityBundle\Exception\RuleConfigurationException(\sprintf(
                 'Rule "%s" references core field "%s" (via %s::%s()), which does not exist on %s.',
                 (string) $rule->getDescription(),
                 $targetKey,
@@ -60,7 +51,7 @@ final class FieldPresenceChecker implements ExplainingRuleCheckerInterface
         return $this->findProblem($object, $rule, $getter) === null;
     }
 
-    public function explain(Concrete $object, QualityConfigurationInterface $rule): ?string
+    public function explain(\Pimcore\Model\DataObject\Concrete $object, \Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface $rule): ?string
     {
         return $this->findProblem($object, $rule, 'get' . \ucfirst((string) $rule->getTargetKey()));
     }
@@ -73,12 +64,12 @@ final class FieldPresenceChecker implements ExplainingRuleCheckerInterface
      * silently depend on which admin locale happened to be active. Require it in every
      * configured language instead.
      */
-    private function findProblem(Concrete $object, QualityConfigurationInterface $rule, string $getter): ?string
+    private function findProblem(\Pimcore\Model\DataObject\Concrete $object, \Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface $rule, string $getter): ?string
     {
         $values = $this->isLocalizedField($object, $getter)
             ? \array_map(static fn (string $language): mixed => $object->{$getter}($language), \array_combine($this->languageProvider->getValidLanguages(), $this->languageProvider->getValidLanguages()))
             : ['' => $object->{$getter}()];
-        $maxLength = RuleConstraints::maxLength($rule);
+        $maxLength = \Portadesign\DataQualityBundle\Support\RuleConstraints::maxLength($rule);
 
         foreach ($values as $language => $value) {
             $languageCode = $language !== '' ? (string) $language : null;
@@ -87,7 +78,7 @@ final class FieldPresenceChecker implements ExplainingRuleCheckerInterface
                 return $this->problems->missing($languageCode);
             }
 
-            if ($maxLength !== null && \is_string($value) && ($length = RuleConstraints::textLength($value)) > $maxLength) {
+            if ($maxLength !== null && \is_string($value) && ($length = \Portadesign\DataQualityBundle\Support\RuleConstraints::textLength($value)) > $maxLength) {
                 return $this->problems->tooLong($length, $maxLength, $languageCode);
             }
         }
@@ -104,7 +95,7 @@ final class FieldPresenceChecker implements ExplainingRuleCheckerInterface
      * that (see Tests\Fixture\FakeProduct's docblock), and reflection gives the same answer for a
      * real generated Data Object class without the dependency.
      */
-    private function isLocalizedField(Concrete $object, string $getter): bool
+    private function isLocalizedField(\Pimcore\Model\DataObject\Concrete $object, string $getter): bool
     {
         return (new \ReflectionMethod($object, $getter))->getNumberOfParameters() > 0;
     }

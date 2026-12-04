@@ -4,16 +4,13 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle\Support;
 
-use Pimcore\Tool;
-use Portadesign\DataQualityBundle\Contract\ValidLanguageProviderInterface;
-
-final class PimcoreValidLanguageProvider implements ValidLanguageProviderInterface
+final class PimcoreValidLanguageProvider implements \Portadesign\DataQualityBundle\Contract\ValidLanguageProviderInterface
 {
     /**
      * @return list<string>
      */
     public function getValidLanguages(): array
     {
-        return Tool::getValidLanguages();
+        return \Pimcore\Tool::getValidLanguages();
     }
 }

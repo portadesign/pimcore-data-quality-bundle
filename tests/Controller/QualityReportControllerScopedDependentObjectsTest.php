@@ -4,20 +4,6 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle\Tests\Controller;
 
-use PHPUnit\Framework\TestCase;
-use Portadesign\DataQualityBundle\Contract\ClassificationStoreKeyResolverInterface;
-use Portadesign\DataQualityBundle\Controller\QualityReportController;
-use Portadesign\DataQualityBundle\Resolver\QualityConfigurationResolver;
-use Portadesign\DataQualityBundle\Resolver\QualityProfileResolver;
-use Portadesign\DataQualityBundle\Service\ProfileReadinessService;
-use Portadesign\DataQualityBundle\Service\QualityEvaluationService;
-use Portadesign\DataQualityBundle\Tests\Fixture\CreatesQualityGateEvaluator;
-use Portadesign\DataQualityBundle\Tests\Fixture\FakeCoreFieldObject;
-use Portadesign\DataQualityBundle\Tests\Fixture\FakeProduct;
-use Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule;
-use Portadesign\DataQualityBundle\Tests\Fixture\FakeRuleChecker;
-use Psr\Log\NullLogger;
-
 /**
  * Pins the per-scope score semantics for a rule with `dependentObjects` spanning both axes (the
  * approved "AND for applicability, then per-scope AND/no-sibling-dependent for which score it
@@ -33,9 +19,9 @@ use Psr\Log\NullLogger;
  * (only loadActiveRules() is stubbed, since that alone needs a DB listing) so these tests exercise
  * production scoping logic end to end through the controller's public buildReport().
  */
-final class QualityReportControllerScopedDependentObjectsTest extends TestCase
+final class QualityReportControllerScopedDependentObjectsTest extends \PHPUnit\Framework\TestCase
 {
-    use CreatesQualityGateEvaluator;
+    use \Portadesign\DataQualityBundle\Tests\Fixture\CreatesQualityGateEvaluator;
 
     private const int CATEGORY_SPRCHOVE_KOUTY = 477;
 
@@ -121,11 +107,11 @@ final class QualityReportControllerScopedDependentObjectsTest extends TestCase
     }
 
     /**
-     * @param list<FakeCoreFieldObject> $dependentObjects
+     * @param list<\Portadesign\DataQualityBundle\Tests\Fixture\FakeCoreFieldObject> $dependentObjects
      */
-    private function makeTargetRule(array $dependentObjects): FakeQualityRule
+    private function makeTargetRule(array $dependentObjects): \Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule
     {
-        return new FakeQualityRule(
+        return new \Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule(
             id: 'target',
             dependentObjects: $dependentObjects,
             targetKey: null,
@@ -134,9 +120,9 @@ final class QualityReportControllerScopedDependentObjectsTest extends TestCase
         );
     }
 
-    private function makeScopeObject(int $id, string $className): FakeCoreFieldObject
+    private function makeScopeObject(int $id, string $className): \Portadesign\DataQualityBundle\Tests\Fixture\FakeCoreFieldObject
     {
-        $object = new FakeCoreFieldObject();
+        $object = new \Portadesign\DataQualityBundle\Tests\Fixture\FakeCoreFieldObject();
         $object->setId($id);
         $object->setClassName($className);
 
@@ -144,39 +130,39 @@ final class QualityReportControllerScopedDependentObjectsTest extends TestCase
     }
 
     /**
-     * @param list<FakeQualityRule>     $rules
-     * @param list<FakeCoreFieldObject> $categories
-     * @param list<FakeCoreFieldObject> $channels
+     * @param list<\Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule>     $rules
+     * @param list<\Portadesign\DataQualityBundle\Tests\Fixture\FakeCoreFieldObject> $categories
+     * @param list<\Portadesign\DataQualityBundle\Tests\Fixture\FakeCoreFieldObject> $channels
      *
      * @return array{overall: array, byChannel: list<array>, byCategory: list<array>}
      */
     private function buildReport(array $rules, array $categories, array $channels): array
     {
-        $baseline = new FakeQualityRule(id: 'baseline', dependentObjects: [], targetKey: null, requirementLevel: 'mandatory', weight: 3.0);
+        $baseline = new \Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule(id: 'baseline', dependentObjects: [], targetKey: null, requirementLevel: 'mandatory', weight: 3.0);
 
-        $product = new FakeProduct();
+        $product = new \Portadesign\DataQualityBundle\Tests\Fixture\FakeProduct();
         $product->setFakeCategories($categories);
         $product->setFakeChannels($channels);
 
-        $resolver = $this->createPartialMock(QualityConfigurationResolver::class, ['loadActiveRules']);
+        $resolver = $this->createPartialMock(\Portadesign\DataQualityBundle\Resolver\QualityConfigurationResolver::class, ['loadActiveRules']);
         $resolver->expects(self::once())->method('loadActiveRules')->willReturn([$baseline, ...$rules]);
 
-        $checker = new FakeRuleChecker(static fn (): bool => true, ['baseline' => true, 'target' => false]);
+        $checker = new \Portadesign\DataQualityBundle\Tests\Fixture\FakeRuleChecker(static fn (): bool => true, ['baseline' => true, 'target' => false]);
 
-        $keyResolver = $this->createStub(ClassificationStoreKeyResolverInterface::class);
+        $keyResolver = $this->createStub(\Portadesign\DataQualityBundle\Contract\ClassificationStoreKeyResolverInterface::class);
         $keyResolver->method('listActiveKeys')->willReturn([]);
 
-        $evaluationService = new QualityEvaluationService([$checker], $resolver, $keyResolver, 1);
+        $evaluationService = new \Portadesign\DataQualityBundle\Service\QualityEvaluationService([$checker], $resolver, $keyResolver, 1);
 
-        $controller = new QualityReportController(
+        $controller = new \Portadesign\DataQualityBundle\Controller\QualityReportController(
             $evaluationService,
             $resolver,
-            new NullLogger(),
+            new \Psr\Log\NullLogger(),
             'channels',
             'categories',
             $this->createGateEvaluator([], [], []),
-            $this->createStub(QualityProfileResolver::class),
-            new ProfileReadinessService($evaluationService, new NullLogger()),
+            $this->createStub(\Portadesign\DataQualityBundle\Resolver\QualityProfileResolver::class),
+            new \Portadesign\DataQualityBundle\Service\ProfileReadinessService($evaluationService, new \Psr\Log\NullLogger()),
         );
 
         return $controller->buildReport($product);

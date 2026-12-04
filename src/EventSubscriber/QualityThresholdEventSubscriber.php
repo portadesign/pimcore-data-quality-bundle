@@ -4,32 +4,26 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle\EventSubscriber;
 
-use Portadesign\DataQualityBundle\Contract\QualityObserverInterface;
-use Portadesign\DataQualityBundle\Event\QualityThresholdCrossedEvent;
-use Psr\Log\LoggerInterface;
-use Symfony\Component\DependencyInjection\Attribute\TaggedIterator;
-use Symfony\Component\EventDispatcher\EventSubscriberInterface;
-
-final class QualityThresholdEventSubscriber implements EventSubscriberInterface
+final class QualityThresholdEventSubscriber implements \Symfony\Component\EventDispatcher\EventSubscriberInterface
 {
     /**
-     * @param iterable<QualityObserverInterface> $observers
+     * @param iterable<\Portadesign\DataQualityBundle\Contract\QualityObserverInterface> $observers
      */
     public function __construct(
-        #[TaggedIterator('quality.observer')]
+        #[\Symfony\Component\DependencyInjection\Attribute\TaggedIterator('quality.observer')]
         private readonly iterable $observers,
-        private readonly LoggerInterface $logger,
+        private readonly \Psr\Log\LoggerInterface $logger,
     ) {
     }
 
     public static function getSubscribedEvents(): array
     {
         return [
-            QualityThresholdCrossedEvent::class => 'onThresholdCrossed',
+            \Portadesign\DataQualityBundle\Event\QualityThresholdCrossedEvent::class => 'onThresholdCrossed',
         ];
     }
 
-    public function onThresholdCrossed(QualityThresholdCrossedEvent $event): void
+    public function onThresholdCrossed(\Portadesign\DataQualityBundle\Event\QualityThresholdCrossedEvent $event): void
     {
         foreach ($this->observers as $observer) {
             try {

@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle\Tests\Fixture;
 
-use Portadesign\DataQualityBundle\Contract\WorkflowTransitionCatalogInterface;
-
-final class FakeWorkflowTransitionCatalog implements WorkflowTransitionCatalogInterface
+final class FakeWorkflowTransitionCatalog implements \Portadesign\DataQualityBundle\Contract\WorkflowTransitionCatalogInterface
 {
     /**
      * @var list<?string>

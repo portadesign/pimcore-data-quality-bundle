@@ -4,15 +4,10 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle\Support;
 
-use Pimcore\Workflow\Manager;
-use Pimcore\Workflow\Transition as PimcoreTransition;
-use Portadesign\DataQualityBundle\Contract\WorkflowTransitionCatalogInterface;
-use Symfony\Component\Workflow\Transition;
-
-final class PimcoreWorkflowTransitionCatalog implements WorkflowTransitionCatalogInterface
+final class PimcoreWorkflowTransitionCatalog implements \Portadesign\DataQualityBundle\Contract\WorkflowTransitionCatalogInterface
 {
     public function __construct(
-        private readonly Manager $workflowManager,
+        private readonly \Pimcore\Workflow\Manager $workflowManager,
     ) {
     }
 
@@ -80,8 +75,8 @@ final class PimcoreWorkflowTransitionCatalog implements WorkflowTransitionCatalo
         }
     }
 
-    private function labelOf(Transition $transition): string
+    private function labelOf(\Symfony\Component\Workflow\Transition $transition): string
     {
-        return $transition instanceof PimcoreTransition ? $transition->getLabel() : $transition->getName();
+        return $transition instanceof \Pimcore\Workflow\Transition ? $transition->getLabel() : $transition->getName();
     }
 }

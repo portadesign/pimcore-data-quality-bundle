@@ -4,32 +4,15 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle\Tests\Service;
 
-use PHPUnit\Framework\TestCase;
-use Pimcore\Model\DataObject\Concrete;
-use Portadesign\DataQualityBundle\Contract\ClassificationStoreKeyResolverInterface;
-use Portadesign\DataQualityBundle\Dto\ProfileReadiness;
-use Portadesign\DataQualityBundle\Dto\QualityProfile;
-use Portadesign\DataQualityBundle\Resolver\QualityConfigurationResolver;
-use Portadesign\DataQualityBundle\Resolver\ScopedQualityRule;
-use Portadesign\DataQualityBundle\Service\ProfileReadinessService;
-use Portadesign\DataQualityBundle\Service\QualityEvaluationService;
-use Portadesign\DataQualityBundle\Tests\Fixture\FakeCoreFieldObject;
-use Portadesign\DataQualityBundle\Tests\Fixture\FakeNamedScopeObject;
-use Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule;
-use Portadesign\DataQualityBundle\Tests\Fixture\FakeRuleChecker;
-use Psr\Log\AbstractLogger;
-use Psr\Log\LoggerInterface;
-use Psr\Log\NullLogger;
-
-final class ProfileReadinessServiceTest extends TestCase
+final class ProfileReadinessServiceTest extends \PHPUnit\Framework\TestCase
 {
-    private FakeNamedScopeObject $showerEnclosures;
+    private \Portadesign\DataQualityBundle\Tests\Fixture\FakeNamedScopeObject $showerEnclosures;
 
-    private FakeNamedScopeObject $installation;
+    private \Portadesign\DataQualityBundle\Tests\Fixture\FakeNamedScopeObject $installation;
 
-    private FakeNamedScopeObject $siko;
+    private \Portadesign\DataQualityBundle\Tests\Fixture\FakeNamedScopeObject $siko;
 
-    private FakeNamedScopeObject $leroyMerlin;
+    private \Portadesign\DataQualityBundle\Tests\Fixture\FakeNamedScopeObject $leroyMerlin;
 
     protected function setUp(): void
     {
@@ -41,9 +24,9 @@ final class ProfileReadinessServiceTest extends TestCase
 
     public function testCombinationWithoutProfileIsNotConfigured(): void
     {
-        $readiness = $this->service([])->evaluatePair(new FakeCoreFieldObject(), $this->installation, $this->siko, [], []);
+        $readiness = $this->service([])->evaluatePair(new \Portadesign\DataQualityBundle\Tests\Fixture\FakeCoreFieldObject(), $this->installation, $this->siko, [], []);
 
-        self::assertSame(ProfileReadiness::STATUS_NOT_CONFIGURED, $readiness->status);
+        self::assertSame(\Portadesign\DataQualityBundle\Dto\ProfileReadiness::STATUS_NOT_CONFIGURED, $readiness->status);
         self::assertNull($readiness->result);
         self::assertFalse($readiness->isReady());
     }
@@ -52,13 +35,13 @@ final class ProfileReadinessServiceTest extends TestCase
     {
         $profile = $this->profile(1, [$this->showerEnclosures, $this->siko]);
         $rules = [
-            new FakeQualityRule(id: 'global'),
-            new ScopedQualityRule(new FakeQualityRule(id: 'r', requirementLevel: 'recommended'), $profile->scopeObjects),
+            new \Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule(id: 'global'),
+            new \Portadesign\DataQualityBundle\Resolver\ScopedQualityRule(new \Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule(id: 'r', requirementLevel: 'recommended'), $profile->scopeObjects),
         ];
 
-        $readiness = $this->service(['global' => true, 'r' => true])->evaluatePair(new FakeCoreFieldObject(), $this->showerEnclosures, $this->siko, $rules, [$profile]);
+        $readiness = $this->service(['global' => true, 'r' => true])->evaluatePair(new \Portadesign\DataQualityBundle\Tests\Fixture\FakeCoreFieldObject(), $this->showerEnclosures, $this->siko, $rules, [$profile]);
 
-        self::assertSame(ProfileReadiness::STATUS_NOT_CONFIGURED, $readiness->status);
+        self::assertSame(\Portadesign\DataQualityBundle\Dto\ProfileReadiness::STATUS_NOT_CONFIGURED, $readiness->status);
         self::assertSame(1, $readiness->profileId);
     }
 
@@ -67,20 +50,20 @@ final class ProfileReadinessServiceTest extends TestCase
         $siko = $this->profile(1, [$this->showerEnclosures, $this->siko], ['sikoOnly']);
         $leroyMerlin = $this->profile(2, [$this->showerEnclosures, $this->leroyMerlin], ['leroyMerlinOnly']);
         $rules = [
-            new FakeQualityRule(id: 'global'),
-            new FakeQualityRule(id: 'category', dependentObjects: [$this->showerEnclosures]),
-            new FakeQualityRule(id: 'otherCategory', dependentObjects: [$this->installation]),
-            new ScopedQualityRule(new FakeQualityRule(id: 'sikoOnly'), $siko->scopeObjects),
-            new ScopedQualityRule(new FakeQualityRule(id: 'leroyMerlinOnly'), $leroyMerlin->scopeObjects),
+            new \Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule(id: 'global'),
+            new \Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule(id: 'category', dependentObjects: [$this->showerEnclosures]),
+            new \Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule(id: 'otherCategory', dependentObjects: [$this->installation]),
+            new \Portadesign\DataQualityBundle\Resolver\ScopedQualityRule(new \Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule(id: 'sikoOnly'), $siko->scopeObjects),
+            new \Portadesign\DataQualityBundle\Resolver\ScopedQualityRule(new \Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule(id: 'leroyMerlinOnly'), $leroyMerlin->scopeObjects),
         ];
         $service = $this->service(['global' => true, 'category' => true, 'otherCategory' => false, 'sikoOnly' => true, 'leroyMerlinOnly' => false]);
 
-        $readiness = $service->evaluate(new FakeCoreFieldObject(), [$this->showerEnclosures], [$this->siko, $this->leroyMerlin], $rules, [$siko, $leroyMerlin]);
+        $readiness = $service->evaluate(new \Portadesign\DataQualityBundle\Tests\Fixture\FakeCoreFieldObject(), [$this->showerEnclosures], [$this->siko, $this->leroyMerlin], $rules, [$siko, $leroyMerlin]);
 
         self::assertCount(2, $readiness);
-        self::assertSame(ProfileReadiness::STATUS_READY, $readiness[0]->status);
+        self::assertSame(\Portadesign\DataQualityBundle\Dto\ProfileReadiness::STATUS_READY, $readiness[0]->status);
         self::assertSame(['global', 'category', 'sikoOnly'], $this->ruleIds($readiness[0]));
-        self::assertSame(ProfileReadiness::STATUS_INCOMPLETE, $readiness[1]->status);
+        self::assertSame(\Portadesign\DataQualityBundle\Dto\ProfileReadiness::STATUS_INCOMPLETE, $readiness[1]->status);
         self::assertSame(['global', 'category', 'leroyMerlinOnly'], $this->ruleIds($readiness[1]));
     }
 
@@ -89,15 +72,15 @@ final class ProfileReadinessServiceTest extends TestCase
         $channelWide = $this->profile(3, [$this->leroyMerlin], ['length']);
         $pair = $this->profile(2, [$this->showerEnclosures, $this->leroyMerlin], ['pairOnly']);
         $rules = [
-            new ScopedQualityRule(new FakeQualityRule(id: 'length'), $channelWide->scopeObjects),
-            new ScopedQualityRule(new FakeQualityRule(id: 'pairOnly'), $pair->scopeObjects),
+            new \Portadesign\DataQualityBundle\Resolver\ScopedQualityRule(new \Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule(id: 'length'), $channelWide->scopeObjects),
+            new \Portadesign\DataQualityBundle\Resolver\ScopedQualityRule(new \Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule(id: 'pairOnly'), $pair->scopeObjects),
         ];
         $service = $this->service(['length' => false, 'pairOnly' => true]);
 
-        $installation = $service->evaluatePair(new FakeCoreFieldObject(), $this->installation, $this->leroyMerlin, $rules, [$channelWide, $pair]);
-        $showerEnclosures = $service->evaluatePair(new FakeCoreFieldObject(), $this->showerEnclosures, $this->leroyMerlin, $rules, [$channelWide, $pair]);
+        $installation = $service->evaluatePair(new \Portadesign\DataQualityBundle\Tests\Fixture\FakeCoreFieldObject(), $this->installation, $this->leroyMerlin, $rules, [$channelWide, $pair]);
+        $showerEnclosures = $service->evaluatePair(new \Portadesign\DataQualityBundle\Tests\Fixture\FakeCoreFieldObject(), $this->showerEnclosures, $this->leroyMerlin, $rules, [$channelWide, $pair]);
 
-        self::assertSame(ProfileReadiness::STATUS_INCOMPLETE, $installation->status);
+        self::assertSame(\Portadesign\DataQualityBundle\Dto\ProfileReadiness::STATUS_INCOMPLETE, $installation->status);
         self::assertSame(['length'], $this->ruleIds($installation));
         self::assertSame(3, $installation->profileId);
         self::assertSame(['length', 'pairOnly'], $this->ruleIds($showerEnclosures));
@@ -112,9 +95,9 @@ final class ProfileReadinessServiceTest extends TestCase
             $this->profile(2, [$this->siko, $this->showerEnclosures]),
         ];
 
-        $readiness = $this->service([])->evaluatePair(new FakeCoreFieldObject(), $this->showerEnclosures, $this->siko, [], $profiles);
+        $readiness = $this->service([])->evaluatePair(new \Portadesign\DataQualityBundle\Tests\Fixture\FakeCoreFieldObject(), $this->showerEnclosures, $this->siko, [], $profiles);
 
-        self::assertSame(ProfileReadiness::STATUS_AMBIGUOUS, $readiness->status);
+        self::assertSame(\Portadesign\DataQualityBundle\Dto\ProfileReadiness::STATUS_AMBIGUOUS, $readiness->status);
     }
 
     public function testProfileScopedBeyondTheCombinationOrToAnotherChannelDoesNotConfigureIt(): void
@@ -125,9 +108,9 @@ final class ProfileReadinessServiceTest extends TestCase
             $this->profile(2, [$this->showerEnclosures, $this->leroyMerlin]),
         ];
 
-        $readiness = $this->service([])->evaluatePair(new FakeCoreFieldObject(), $this->showerEnclosures, $this->siko, [], $profiles);
+        $readiness = $this->service([])->evaluatePair(new \Portadesign\DataQualityBundle\Tests\Fixture\FakeCoreFieldObject(), $this->showerEnclosures, $this->siko, [], $profiles);
 
-        self::assertSame(ProfileReadiness::STATUS_NOT_CONFIGURED, $readiness->status);
+        self::assertSame(\Portadesign\DataQualityBundle\Dto\ProfileReadiness::STATUS_NOT_CONFIGURED, $readiness->status);
         self::assertNull($readiness->profileId);
         self::assertNull($readiness->profileName);
     }
@@ -135,8 +118,8 @@ final class ProfileReadinessServiceTest extends TestCase
     public function testFailingEvaluationIsReportedAsErrorForTheProfileAndLogged(): void
     {
         $profile = $this->profile(4, [$this->showerEnclosures, $this->siko], ['sikoOnly']);
-        $rules = [new ScopedQualityRule(new FakeQualityRule(id: 'sikoOnly'), $profile->scopeObjects)];
-        $logger = new class extends AbstractLogger {
+        $rules = [new \Portadesign\DataQualityBundle\Resolver\ScopedQualityRule(new \Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule(id: 'sikoOnly'), $profile->scopeObjects)];
+        $logger = new class extends \Psr\Log\AbstractLogger {
             /** @var list<string> */
             public array $errors = [];
 
@@ -148,9 +131,9 @@ final class ProfileReadinessServiceTest extends TestCase
             }
         };
 
-        $readiness = $this->service([], $logger, checkerSupportsRules: false)->evaluatePair(new FakeCoreFieldObject(), $this->showerEnclosures, $this->siko, $rules, [$profile]);
+        $readiness = $this->service([], $logger, checkerSupportsRules: false)->evaluatePair(new \Portadesign\DataQualityBundle\Tests\Fixture\FakeCoreFieldObject(), $this->showerEnclosures, $this->siko, $rules, [$profile]);
 
-        self::assertSame(ProfileReadiness::STATUS_ERROR, $readiness->status);
+        self::assertSame(\Portadesign\DataQualityBundle\Dto\ProfileReadiness::STATUS_ERROR, $readiness->status);
         self::assertSame(4, $readiness->profileId);
         self::assertNull($readiness->result);
         self::assertFalse($readiness->isReady());
@@ -159,45 +142,45 @@ final class ProfileReadinessServiceTest extends TestCase
 
     public function testScopedRuleMergesConfigurationScopeWithOwnDependents(): void
     {
-        $rule = new ScopedQualityRule(
-            new FakeQualityRule(id: 'r', dependentObjects: [$this->siko, $this->installation]),
+        $rule = new \Portadesign\DataQualityBundle\Resolver\ScopedQualityRule(
+            new \Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule(id: 'r', dependentObjects: [$this->siko, $this->installation]),
             [$this->showerEnclosures, $this->siko],
         );
 
-        self::assertSame([10, 20, 11], \array_map(static fn (Concrete $object): ?int => $object->getId(), $rule->getDependentObjects()));
+        self::assertSame([10, 20, 11], \array_map(static fn (\Pimcore\Model\DataObject\Concrete $object): ?int => $object->getId(), $rule->getDependentObjects()));
         self::assertSame('r', $rule->getId());
     }
 
     /**
      * @param array<string, bool> $resultsByRuleId
      */
-    private function service(array $resultsByRuleId, ?LoggerInterface $logger = null, bool $checkerSupportsRules = true): ProfileReadinessService
+    private function service(array $resultsByRuleId, ?\Psr\Log\LoggerInterface $logger = null, bool $checkerSupportsRules = true): \Portadesign\DataQualityBundle\Service\ProfileReadinessService
     {
-        $keyResolver = $this->createStub(ClassificationStoreKeyResolverInterface::class);
+        $keyResolver = $this->createStub(\Portadesign\DataQualityBundle\Contract\ClassificationStoreKeyResolverInterface::class);
         $keyResolver->method('listActiveKeys')->willReturn([]);
 
-        $evaluationService = new QualityEvaluationService(
-            [new FakeRuleChecker(static fn (): bool => $checkerSupportsRules, $resultsByRuleId)],
-            new QualityConfigurationResolver(),
+        $evaluationService = new \Portadesign\DataQualityBundle\Service\QualityEvaluationService(
+            [new \Portadesign\DataQualityBundle\Tests\Fixture\FakeRuleChecker(static fn (): bool => $checkerSupportsRules, $resultsByRuleId)],
+            new \Portadesign\DataQualityBundle\Resolver\QualityConfigurationResolver(),
             $keyResolver,
             1,
         );
 
-        return new ProfileReadinessService($evaluationService, $logger ?? new NullLogger());
+        return new \Portadesign\DataQualityBundle\Service\ProfileReadinessService($evaluationService, $logger ?? new \Psr\Log\NullLogger());
     }
 
     /**
-     * @param list<Concrete> $scopeObjects
+     * @param list<\Pimcore\Model\DataObject\Concrete> $scopeObjects
      * @param list<string>   $mandatoryRuleIds
      */
-    private function profile(int $id, array $scopeObjects, array $mandatoryRuleIds = []): QualityProfile
+    private function profile(int $id, array $scopeObjects, array $mandatoryRuleIds = []): \Portadesign\DataQualityBundle\Dto\QualityProfile
     {
-        return new QualityProfile($id, 'Profile ' . $id, $scopeObjects, [], $mandatoryRuleIds);
+        return new \Portadesign\DataQualityBundle\Dto\QualityProfile($id, 'Profile ' . $id, $scopeObjects, [], $mandatoryRuleIds);
     }
 
-    private function scopeObject(int $id, string $name): FakeNamedScopeObject
+    private function scopeObject(int $id, string $name): \Portadesign\DataQualityBundle\Tests\Fixture\FakeNamedScopeObject
     {
-        $object = new FakeNamedScopeObject();
+        $object = new \Portadesign\DataQualityBundle\Tests\Fixture\FakeNamedScopeObject();
         $object->setId($id);
         $object->setName($name);
 
@@ -207,7 +190,7 @@ final class ProfileReadinessServiceTest extends TestCase
     /**
      * @return list<string>
      */
-    private function ruleIds(ProfileReadiness $readiness): array
+    private function ruleIds(\Portadesign\DataQualityBundle\Dto\ProfileReadiness $readiness): array
     {
         return \array_map(static fn (array $check): string => $check['ruleId'], $readiness->toArray()['checks']);
     }

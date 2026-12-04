@@ -4,19 +4,16 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle\Tests\Fixture;
 
-use Pimcore\Model\DataObject\Classificationstore;
-use Pimcore\Model\DataObject\Concrete;
-
-final class FakeObjectWithAttributes extends Concrete
+final class FakeObjectWithAttributes extends \Pimcore\Model\DataObject\Concrete
 {
-    private ?Classificationstore $attributes = null;
+    private ?\Pimcore\Model\DataObject\Classificationstore $attributes = null;
 
-    public function setAttributes(?Classificationstore $attributes): void
+    public function setAttributes(?\Pimcore\Model\DataObject\Classificationstore $attributes): void
     {
         $this->attributes = $attributes;
     }
 
-    public function getAttributes(): ?Classificationstore
+    public function getAttributes(): ?\Pimcore\Model\DataObject\Classificationstore
     {
         return $this->attributes;
     }

@@ -4,15 +4,11 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle\OptionProvider;
 
-use Pimcore\Model\DataObject\ClassDefinition;
-use Pimcore\Model\DataObject\ClassDefinition\Data;
-use Pimcore\Model\DataObject\ClassDefinition\DynamicOptionsProvider\SelectOptionsProviderInterface;
-
 /**
  * Options for DataQualityConfiguration.targetClass: every installed Pimcore DataObject class name,
  * so an editor picks a real class instead of free-typing one that silently never matches anything.
  */
-final class PimcoreClassNameOptionsProvider implements SelectOptionsProviderInterface
+final class PimcoreClassNameOptionsProvider implements \Pimcore\Model\DataObject\ClassDefinition\DynamicOptionsProvider\SelectOptionsProviderInterface
 {
     /**
      * Guards against re-entrancy: building the class Listing below fully enriches every
@@ -29,7 +25,7 @@ final class PimcoreClassNameOptionsProvider implements SelectOptionsProviderInte
      *
      * @return list<array{key: string, value: string}>
      */
-    public function getOptions(array $context, Data $fieldDefinition): array
+    public function getOptions(array $context, \Pimcore\Model\DataObject\ClassDefinition\Data $fieldDefinition): array
     {
         if (self::$resolving) {
             return [];
@@ -38,12 +34,12 @@ final class PimcoreClassNameOptionsProvider implements SelectOptionsProviderInte
         self::$resolving = true;
 
         try {
-            $listing = new ClassDefinition\Listing();
+            $listing = new \Pimcore\Model\DataObject\ClassDefinition\Listing();
             $listing->setOrderKey('name');
             $listing->setOrder('ASC');
 
             return \array_map(
-                static fn (ClassDefinition $classDefinition): array => [
+                static fn (\Pimcore\Model\DataObject\ClassDefinition $classDefinition): array => [
                     'key' => $classDefinition->getName(),
                     'value' => $classDefinition->getName(),
                 ],
@@ -57,7 +53,7 @@ final class PimcoreClassNameOptionsProvider implements SelectOptionsProviderInte
     /**
      * @param array<string, mixed> $context
      */
-    public function hasStaticOptions(array $context, Data $fieldDefinition): bool
+    public function hasStaticOptions(array $context, \Pimcore\Model\DataObject\ClassDefinition\Data $fieldDefinition): bool
     {
         return false;
     }
@@ -65,7 +61,7 @@ final class PimcoreClassNameOptionsProvider implements SelectOptionsProviderInte
     /**
      * @param array<string, mixed> $context
      */
-    public function getDefaultValue(array $context, Data $fieldDefinition): string|array|null
+    public function getDefaultValue(array $context, \Pimcore\Model\DataObject\ClassDefinition\Data $fieldDefinition): string|array|null
     {
         return null;
     }

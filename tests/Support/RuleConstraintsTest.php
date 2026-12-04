@@ -4,61 +4,47 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle\Tests\Support;
 
-use PHPUnit\Framework\TestCase;
-use Pimcore\Model\DataObject\Classificationstore;
-use Pimcore\Model\Element\AbstractElement;
-use Portadesign\DataQualityBundle\Contract\ClassificationStoreKeyResolverInterface;
-use Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface;
-use Portadesign\DataQualityBundle\Resolver\ScopedQualityRule;
-use Portadesign\DataQualityBundle\RuleChecker\ClassificationStoreKeyPresenceChecker;
-use Portadesign\DataQualityBundle\RuleChecker\FieldPresenceChecker;
-use Portadesign\DataQualityBundle\Support\RuleConstraints;
-use Portadesign\DataQualityBundle\Tests\Fixture\FakeCoreFieldObject;
-use Portadesign\DataQualityBundle\Tests\Fixture\FakeObjectWithAttributes;
-use Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule;
-use Portadesign\DataQualityBundle\Tests\Fixture\FakeValidLanguageProvider;
-
-final class RuleConstraintsTest extends TestCase
+final class RuleConstraintsTest extends \PHPUnit\Framework\TestCase
 {
     public function testTextLengthCountsPlainTextWithoutHtmlAndCollapsedWhitespace(): void
     {
-        self::assertSame(13, RuleConstraints::textLength("<p>Sprchov&yacute;</p>\n\n<p>  kout</p>"));
+        self::assertSame(13, \Portadesign\DataQualityBundle\Support\RuleConstraints::textLength("<p>Sprchov&yacute;</p>\n\n<p>  kout</p>"));
     }
 
     public function testTextLengthTreatsBlockAndLineBreakTagsAsWhitespaceButNotInlineTags(): void
     {
-        self::assertSame(7, RuleConstraints::textLength('<p>foo</p><p>bar</p>'));
-        self::assertSame(7, RuleConstraints::textLength('foo<br>bar'));
-        self::assertSame(7, RuleConstraints::textLength('<ul><li>foo</li><li>bar</li></ul>'));
-        self::assertSame(6, RuleConstraints::textLength('foo<strong>bar</strong>'));
+        self::assertSame(7, \Portadesign\DataQualityBundle\Support\RuleConstraints::textLength('<p>foo</p><p>bar</p>'));
+        self::assertSame(7, \Portadesign\DataQualityBundle\Support\RuleConstraints::textLength('foo<br>bar'));
+        self::assertSame(7, \Portadesign\DataQualityBundle\Support\RuleConstraints::textLength('<ul><li>foo</li><li>bar</li></ul>'));
+        self::assertSame(6, \Portadesign\DataQualityBundle\Support\RuleConstraints::textLength('foo<strong>bar</strong>'));
     }
 
     public function testTextLengthKeepsBareLessThanSignsAndEntitySpaces(): void
     {
-        self::assertSame(11, RuleConstraints::textLength('ph<7 a více'));
-        self::assertSame(5, RuleConstraints::textLength('5 <10'));
-        self::assertSame(14, RuleConstraints::textLength('teplota <40 °C'));
-        self::assertSame(0, RuleConstraints::textLength('<p>&nbsp;</p>'));
-        self::assertSame(3, RuleConstraints::textLength('a&nbsp;&nbsp;b'));
-        self::assertSame(3, RuleConstraints::textLength('&lt;b&gt;'));
+        self::assertSame(11, \Portadesign\DataQualityBundle\Support\RuleConstraints::textLength('ph<7 a více'));
+        self::assertSame(5, \Portadesign\DataQualityBundle\Support\RuleConstraints::textLength('5 <10'));
+        self::assertSame(14, \Portadesign\DataQualityBundle\Support\RuleConstraints::textLength('teplota <40 °C'));
+        self::assertSame(0, \Portadesign\DataQualityBundle\Support\RuleConstraints::textLength('<p>&nbsp;</p>'));
+        self::assertSame(3, \Portadesign\DataQualityBundle\Support\RuleConstraints::textLength('a&nbsp;&nbsp;b'));
+        self::assertSame(3, \Portadesign\DataQualityBundle\Support\RuleConstraints::textLength('&lt;b&gt;'));
     }
 
     public function testMaxLengthIsNullForRulesWithoutTheConstraint(): void
     {
-        self::assertNull(RuleConstraints::maxLength(new FakeQualityRule()));
-        self::assertNull(RuleConstraints::maxLength($this->ruleWithMaxLength(0)));
-        self::assertSame(1000, RuleConstraints::maxLength($this->ruleWithMaxLength(1000)));
+        self::assertNull(\Portadesign\DataQualityBundle\Support\RuleConstraints::maxLength(new \Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule()));
+        self::assertNull(\Portadesign\DataQualityBundle\Support\RuleConstraints::maxLength($this->ruleWithMaxLength(0)));
+        self::assertSame(1000, \Portadesign\DataQualityBundle\Support\RuleConstraints::maxLength($this->ruleWithMaxLength(1000)));
     }
 
     public function testScopedRuleExposesTheWrappedRulesMaxLength(): void
     {
-        self::assertSame(5, (new ScopedQualityRule($this->ruleWithMaxLength(5), []))->getMaxLength());
+        self::assertSame(5, (new \Portadesign\DataQualityBundle\Resolver\ScopedQualityRule($this->ruleWithMaxLength(5), []))->getMaxLength());
     }
 
     public function testFieldPresenceCheckerFailsAndExplainsTextOverTheLimit(): void
     {
-        $checker = new FieldPresenceChecker(new FakeValidLanguageProvider(['en']));
-        $object = new FakeCoreFieldObject();
+        $checker = new \Portadesign\DataQualityBundle\RuleChecker\FieldPresenceChecker(new \Portadesign\DataQualityBundle\Tests\Fixture\FakeValidLanguageProvider(['en']));
+        $object = new \Portadesign\DataQualityBundle\Tests\Fixture\FakeCoreFieldObject();
         $object->setEan('1234567890123');
         $rule = $this->ruleWithMaxLength(5);
 
@@ -71,14 +57,14 @@ final class RuleConstraintsTest extends TestCase
 
     public function testClassificationStoreCheckerFailsAndExplainsTextOverTheLimit(): void
     {
-        $resolver = $this->createStub(ClassificationStoreKeyResolverInterface::class);
+        $resolver = $this->createStub(\Portadesign\DataQualityBundle\Contract\ClassificationStoreKeyResolverInterface::class);
         $resolver->method('resolveKeyId')->willReturn(42);
-        $checker = new ClassificationStoreKeyPresenceChecker(1, $resolver, new FakeValidLanguageProvider(['en']));
+        $checker = new \Portadesign\DataQualityBundle\RuleChecker\ClassificationStoreKeyPresenceChecker(1, $resolver, new \Portadesign\DataQualityBundle\Tests\Fixture\FakeValidLanguageProvider(['en']));
 
-        $store = $this->createStub(Classificationstore::class);
+        $store = $this->createStub(\Pimcore\Model\DataObject\Classificationstore::class);
         $store->method('getActiveGroups')->willReturn([7 => true]);
         $store->method('getLocalizedKeyValue')->willReturn('<p>1234567890123</p>');
-        $object = new FakeObjectWithAttributes();
+        $object = new \Portadesign\DataQualityBundle\Tests\Fixture\FakeObjectWithAttributes();
         $object->setAttributes($store);
         $rule = $this->ruleWithMaxLength(5);
 
@@ -88,9 +74,9 @@ final class RuleConstraintsTest extends TestCase
         self::assertTrue($checker->check($object, $this->ruleWithMaxLength(null)));
     }
 
-    private function ruleWithMaxLength(?int $maxLength): QualityConfigurationInterface
+    private function ruleWithMaxLength(?int $maxLength): \Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface
     {
-        return new class($maxLength) implements QualityConfigurationInterface {
+        return new class($maxLength) implements \Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface {
             public function __construct(private readonly ?int $maxLength)
             {
             }
@@ -111,7 +97,7 @@ final class RuleConstraintsTest extends TestCase
             }
 
             /**
-             * @return list<AbstractElement>
+             * @return list<\Pimcore\Model\Element\AbstractElement>
              */
             public function getDependentObjects(): array
             {

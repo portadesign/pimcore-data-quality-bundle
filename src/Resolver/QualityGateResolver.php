@@ -4,29 +4,25 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle\Resolver;
 
-use Pimcore\Model\DataObject\DataQualityConfiguration;
-use Pimcore\Model\DataObject\DataQualityConfiguration\Listing as DataQualityConfigurationListing;
-use Portadesign\DataQualityBundle\Contract\QualityGateConfigurationInterface;
-
 class QualityGateResolver
 {
     /**
-     * @return list<QualityGateConfigurationInterface>
+     * @return list<\Portadesign\DataQualityBundle\Contract\QualityGateConfigurationInterface>
      */
     public function loadActiveGates(string $targetClassName): array
     {
-        $listing = new DataQualityConfigurationListing();
+        $listing = new \Pimcore\Model\DataObject\DataQualityConfiguration\Listing();
         $listing->setCondition('targetClass = ?', [$targetClassName]);
 
         $gates = [];
 
         foreach ($listing->getObjects() as $configuration) {
-            if (! $configuration instanceof DataQualityConfiguration) {
+            if (! $configuration instanceof \Pimcore\Model\DataObject\DataQualityConfiguration) {
                 continue;
             }
 
             foreach ($configuration->getGates() ?? [] as $gate) {
-                if ($gate instanceof QualityGateConfigurationInterface && $gate->getActive() === true) {
+                if ($gate instanceof \Portadesign\DataQualityBundle\Contract\QualityGateConfigurationInterface && $gate->getActive() === true) {
                     $gates[] = $gate;
                 }
             }

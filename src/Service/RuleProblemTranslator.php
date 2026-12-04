@@ -4,14 +4,11 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle\Service;
 
-use Pimcore\Security\User\TokenStorageUserResolver;
-use Symfony\Contracts\Translation\TranslatorInterface;
-
 final class RuleProblemTranslator
 {
     public function __construct(
-        private readonly ?TranslatorInterface $translator = null,
-        private readonly ?TokenStorageUserResolver $userResolver = null,
+        private readonly ?\Symfony\Contracts\Translation\TranslatorInterface $translator = null,
+        private readonly ?\Pimcore\Security\User\TokenStorageUserResolver $userResolver = null,
     ) {
     }
 

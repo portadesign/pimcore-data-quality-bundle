@@ -4,17 +4,6 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle\OptionProvider;
 
-use Pimcore\Model\DataObject\ClassDefinition;
-use Pimcore\Model\DataObject\ClassDefinition\Data;
-use Pimcore\Model\DataObject\ClassDefinition\DynamicOptionsProvider\SelectOptionsProviderInterface;
-use Pimcore\Model\DataObject\DataQualityConfiguration;
-use Pimcore\Model\DataObject\Fieldcollection\Data\AbstractData;
-use Pimcore\Security\User\TokenStorageUserResolver;
-use Portadesign\DataQualityBundle\Contract\ClassificationStoreKeyResolverInterface;
-use Portadesign\DataQualityBundle\Contract\TargetKeyOptionsContributorInterface;
-use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
-use Symfony\Contracts\Translation\TranslatorInterface;
-
 /**
  * Options for DataQualityRule.targetKey: the union of the owning DataQualityConfiguration's
  * targetClass's core fields and the Classification Store's active keys. There is no more stored
@@ -23,15 +12,15 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * (not its value) is prefixed with its kind — "Field: " for core fields, "CS Key: " for
  * Classification Store keys — so the two groups stay visually distinguishable in one dropdown.
  */
-final class TargetKeyOptionsProvider implements SelectOptionsProviderInterface
+final class TargetKeyOptionsProvider implements \Pimcore\Model\DataObject\ClassDefinition\DynamicOptionsProvider\SelectOptionsProviderInterface
 {
     public function __construct(
-        private readonly ClassificationStoreKeyResolverInterface $keyResolver,
-        private readonly TranslatorInterface $translator,
-        private readonly TokenStorageUserResolver $userResolver,
+        private readonly \Portadesign\DataQualityBundle\Contract\ClassificationStoreKeyResolverInterface $keyResolver,
+        private readonly \Symfony\Contracts\Translation\TranslatorInterface $translator,
+        private readonly \Pimcore\Security\User\TokenStorageUserResolver $userResolver,
         private readonly int $classificationStoreId,
-        /** @var iterable<TargetKeyOptionsContributorInterface> */
-        #[AutowireIterator('quality.target_key_options')]
+        /** @var iterable<\Portadesign\DataQualityBundle\Contract\TargetKeyOptionsContributorInterface> */
+        #[\Symfony\Component\DependencyInjection\Attribute\AutowireIterator('quality.target_key_options')]
         private readonly iterable $contributors = [],
     ) {
     }
@@ -41,11 +30,11 @@ final class TargetKeyOptionsProvider implements SelectOptionsProviderInterface
      *
      * @return list<array{key: string, value: string}>
      */
-    public function getOptions(array $context, Data $fieldDefinition): array
+    public function getOptions(array $context, \Pimcore\Model\DataObject\ClassDefinition\Data $fieldDefinition): array
     {
         $configuration = $this->resolveConfiguration($context);
 
-        if (! $configuration instanceof DataQualityConfiguration) {
+        if (! $configuration instanceof \Pimcore\Model\DataObject\DataQualityConfiguration) {
             return [];
         }
 
@@ -61,7 +50,7 @@ final class TargetKeyOptionsProvider implements SelectOptionsProviderInterface
     /**
      * @param array<string, mixed> $context
      */
-    public function hasStaticOptions(array $context, Data $fieldDefinition): bool
+    public function hasStaticOptions(array $context, \Pimcore\Model\DataObject\ClassDefinition\Data $fieldDefinition): bool
     {
         return false;
     }
@@ -69,7 +58,7 @@ final class TargetKeyOptionsProvider implements SelectOptionsProviderInterface
     /**
      * @param array<string, mixed> $context
      */
-    public function getDefaultValue(array $context, Data $fieldDefinition): string|array|null
+    public function getDefaultValue(array $context, \Pimcore\Model\DataObject\ClassDefinition\Data $fieldDefinition): string|array|null
     {
         return null;
     }
@@ -77,18 +66,18 @@ final class TargetKeyOptionsProvider implements SelectOptionsProviderInterface
     /**
      * @param array<string, mixed> $context
      */
-    private function resolveConfiguration(array $context): ?DataQualityConfiguration
+    private function resolveConfiguration(array $context): ?\Pimcore\Model\DataObject\DataQualityConfiguration
     {
         $object = $context['object'] ?? null;
 
-        if ($object instanceof DataQualityConfiguration) {
+        if ($object instanceof \Pimcore\Model\DataObject\DataQualityConfiguration) {
             return $object;
         }
 
-        if ($object instanceof AbstractData) {
+        if ($object instanceof \Pimcore\Model\DataObject\Fieldcollection\Data\AbstractData) {
             $owner = $object->getObject();
 
-            return $owner instanceof DataQualityConfiguration ? $owner : null;
+            return $owner instanceof \Pimcore\Model\DataObject\DataQualityConfiguration ? $owner : null;
         }
 
         return null;
@@ -103,9 +92,9 @@ final class TargetKeyOptionsProvider implements SelectOptionsProviderInterface
             return [];
         }
 
-        $class = ClassDefinition::getByName($targetClassName);
+        $class = \Pimcore\Model\DataObject\ClassDefinition::getByName($targetClassName);
 
-        if (! $class instanceof ClassDefinition) {
+        if (! $class instanceof \Pimcore\Model\DataObject\ClassDefinition) {
             return [];
         }
 

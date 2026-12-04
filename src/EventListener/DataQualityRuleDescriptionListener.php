@@ -4,37 +4,20 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle\EventListener;
 
-use Pimcore\Event\DataObjectEvents;
-use Pimcore\Event\Model\DataObjectEvent;
-use Pimcore\Model\DataObject\ClassDefinition;
-use Pimcore\Model\DataObject\Concrete;
-use Pimcore\Model\DataObject\DataQualityConfiguration;
-use Pimcore\Model\Element\AbstractElement;
-use Portadesign\DataQualityBundle\Contract\ClassificationStoreKeyResolverInterface;
-use Pimcore\Security\User\TokenStorageUserResolver;
-use Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface;
-use Portadesign\DataQualityBundle\Contract\TargetKeyOptionsContributorInterface;
-use Portadesign\DataQualityBundle\Resolver\QualityProfileResolver;
-use Portadesign\DataQualityBundle\Resolver\ScopedQualityRule;
-use Portadesign\DataQualityBundle\Support\RuleConstraints;
-use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
-use Symfony\Component\EventDispatcher\EventSubscriberInterface;
-use Symfony\Contracts\Translation\TranslatorInterface;
-
 /**
  * Generates DataQualityRule.description (readonly in the Studio editor) from targetKey +
  * requirementLevel + weight + active. Runs on PRE_ADD/PRE_UPDATE, not POST_*, so the value lands
  * in the actual persisted row without a second ->save() call.
  */
-final class DataQualityRuleDescriptionListener implements EventSubscriberInterface
+final class DataQualityRuleDescriptionListener implements \Symfony\Component\EventDispatcher\EventSubscriberInterface
 {
     public function __construct(
-        private readonly ClassificationStoreKeyResolverInterface $keyResolver,
-        private readonly TranslatorInterface $translator,
-        private readonly TokenStorageUserResolver $userResolver,
+        private readonly \Portadesign\DataQualityBundle\Contract\ClassificationStoreKeyResolverInterface $keyResolver,
+        private readonly \Symfony\Contracts\Translation\TranslatorInterface $translator,
+        private readonly \Pimcore\Security\User\TokenStorageUserResolver $userResolver,
         private readonly int $classificationStoreId,
-        /** @var iterable<TargetKeyOptionsContributorInterface> */
-        #[AutowireIterator('quality.target_key_options')]
+        /** @var iterable<\Portadesign\DataQualityBundle\Contract\TargetKeyOptionsContributorInterface> */
+        #[\Symfony\Component\DependencyInjection\Attribute\AutowireIterator('quality.target_key_options')]
         private readonly iterable $targetKeyContributors = [],
     ) {
     }
@@ -42,16 +25,16 @@ final class DataQualityRuleDescriptionListener implements EventSubscriberInterfa
     public static function getSubscribedEvents(): array
     {
         return [
-            DataObjectEvents::PRE_ADD => 'onPreSave',
-            DataObjectEvents::PRE_UPDATE => 'onPreSave',
+            \Pimcore\Event\DataObjectEvents::PRE_ADD => 'onPreSave',
+            \Pimcore\Event\DataObjectEvents::PRE_UPDATE => 'onPreSave',
         ];
     }
 
-    public function onPreSave(DataObjectEvent $event): void
+    public function onPreSave(\Pimcore\Event\Model\DataObjectEvent $event): void
     {
         $subject = $event->getObject();
 
-        if (! $subject instanceof DataQualityConfiguration) {
+        if (! $subject instanceof \Pimcore\Model\DataObject\DataQualityConfiguration) {
             return;
         }
 
@@ -69,15 +52,15 @@ final class DataQualityRuleDescriptionListener implements EventSubscriberInterfa
 
         $targetClass = $subject->getTargetClass();
         $locale = $this->userResolver->getUser()?->getLanguage();
-        $scopeObjects = QualityProfileResolver::scopeObjectsOf($subject);
+        $scopeObjects = \Portadesign\DataQualityBundle\Resolver\QualityProfileResolver::scopeObjectsOf($subject);
 
         foreach ($rules->getItems() as $rule) {
             /** @phpstan-ignore instanceof.alwaysTrue, function.alreadyNarrowedType */
-            if (! $rule instanceof QualityConfigurationInterface || ! \method_exists($rule, 'setDescription')) {
+            if (! $rule instanceof \Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface || ! \method_exists($rule, 'setDescription')) {
                 continue;
             }
 
-            $effectiveRule = $scopeObjects === [] ? $rule : new ScopedQualityRule($rule, $scopeObjects);
+            $effectiveRule = $scopeObjects === [] ? $rule : new \Portadesign\DataQualityBundle\Resolver\ScopedQualityRule($rule, $scopeObjects);
             $rule->setDescription($this->buildDescription($effectiveRule, $targetClass, $csKeyTitlesByCode, $locale));
         }
     }
@@ -85,7 +68,7 @@ final class DataQualityRuleDescriptionListener implements EventSubscriberInterfa
     /**
      * @param array<string, string> $csKeyTitlesByCode
      */
-    private function buildDescription(QualityConfigurationInterface $rule, ?string $targetClass, array $csKeyTitlesByCode, ?string $locale): string
+    private function buildDescription(\Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface $rule, ?string $targetClass, array $csKeyTitlesByCode, ?string $locale): string
     {
         $scope = $this->resolveScopeLabel($rule->getDependentObjects(), $locale);
         $keyLabel = $this->resolveKeyLabel($rule->getTargetKey(), $targetClass, $csKeyTitlesByCode, $locale);
@@ -97,7 +80,7 @@ final class DataQualityRuleDescriptionListener implements EventSubscriberInterfa
         $weightSuffix = $weight !== null
             ? ' / ' . $this->trans('portadesign_data_quality.description.weight', $locale, ['%weight%' => (int) $weight])
             : '';
-        $maxLength = RuleConstraints::maxLength($rule);
+        $maxLength = \Portadesign\DataQualityBundle\Support\RuleConstraints::maxLength($rule);
         $maxLengthSuffix = $maxLength !== null
             ? ' / ' . $this->trans('portadesign_data_quality.description.max_length', $locale, ['%length%' => $maxLength])
             : '';
@@ -109,14 +92,14 @@ final class DataQualityRuleDescriptionListener implements EventSubscriberInterfa
     }
 
     /**
-     * @param list<AbstractElement> $dependentObjects
+     * @param list<\Pimcore\Model\Element\AbstractElement> $dependentObjects
      */
     private function resolveScopeLabel(array $dependentObjects, ?string $locale): string
     {
         $labels = [];
 
         foreach ($dependentObjects as $dependentObject) {
-            if (! $dependentObject instanceof Concrete) {
+            if (! $dependentObject instanceof \Pimcore\Model\DataObject\Concrete) {
                 continue;
             }
 
@@ -126,7 +109,7 @@ final class DataQualityRuleDescriptionListener implements EventSubscriberInterfa
         return $labels === [] ? $this->trans('portadesign_data_quality.description.global', $locale) : \implode(' + ', $labels);
     }
 
-    private function resolveDependentObjectLabel(Concrete $dependentObject): string
+    private function resolveDependentObjectLabel(\Pimcore\Model\DataObject\Concrete $dependentObject): string
     {
         $name = \method_exists($dependentObject, 'getName') ? $dependentObject->getName() : null;
 
@@ -147,7 +130,7 @@ final class DataQualityRuleDescriptionListener implements EventSubscriberInterfa
         }
 
         if ($targetClassName !== null && $targetClassName !== '') {
-            $class = ClassDefinition::getByName($targetClassName);
+            $class = \Pimcore\Model\DataObject\ClassDefinition::getByName($targetClassName);
             $fieldDefinition = $class?->getFieldDefinition($targetKey);
 
             if ($fieldDefinition !== null) {

@@ -7,7 +7,7 @@ namespace Portadesign\DataQualityBundle\Dto;
 final class QualityResult
 {
     /**
-     * @param list<QualityCheck> $checks
+     * @param list<\Portadesign\DataQualityBundle\Dto\QualityCheck> $checks
      * @param bool               $configured False when no mandatory weight applied: the 100% score and
      *                                       mandatoryComplete are then vacuous, not a readiness result.
      */
@@ -28,7 +28,7 @@ final class QualityResult
             'score' => $this->score,
             'mandatoryComplete' => $this->mandatoryComplete,
             'configured' => $this->configured,
-            'checks' => \array_map(static fn (QualityCheck $check): array => $check->toArray(), $this->checks),
+            'checks' => \array_map(static fn (\Portadesign\DataQualityBundle\Dto\QualityCheck $check): array => $check->toArray(), $this->checks),
         ];
     }
 }

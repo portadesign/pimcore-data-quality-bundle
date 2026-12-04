@@ -4,9 +4,7 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle\Webpack;
 
-use Pimcore\Bundle\StudioUiBundle\Webpack\WebpackEntryPointProviderInterface;
-
-final class WebpackEntryPointProvider implements WebpackEntryPointProviderInterface
+final class WebpackEntryPointProvider implements \Pimcore\Bundle\StudioUiBundle\Webpack\WebpackEntryPointProviderInterface
 {
     public function getEntryPointsJsonLocations(): array
     {

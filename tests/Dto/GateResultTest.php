@@ -4,11 +4,7 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle\Tests\Dto;
 
-use PHPUnit\Framework\TestCase;
-use Portadesign\DataQualityBundle\Dto\GateResult;
-use Portadesign\DataQualityBundle\Dto\QualityCheck;
-
-final class GateResultTest extends TestCase
+final class GateResultTest extends \PHPUnit\Framework\TestCase
 {
     public function testPassesWhenEveryCheckIsSatisfied(): void
     {
@@ -23,7 +19,7 @@ final class GateResultTest extends TestCase
         $result = $this->makeResult([$this->check('1', true), $this->check('2', false)]);
 
         self::assertFalse($result->passed());
-        self::assertSame(['2'], \array_map(static fn (QualityCheck $check): string => $check->ruleId, $result->failedChecks()));
+        self::assertSame(['2'], \array_map(static fn (\Portadesign\DataQualityBundle\Dto\QualityCheck $check): string => $check->ruleId, $result->failedChecks()));
     }
 
     public function testCoversAndBlocksByRuleId(): void
@@ -49,11 +45,11 @@ final class GateResultTest extends TestCase
     }
 
     /**
-     * @param list<QualityCheck> $checks
+     * @param list<\Portadesign\DataQualityBundle\Dto\QualityCheck> $checks
      */
-    private function makeResult(array $checks): GateResult
+    private function makeResult(array $checks): \Portadesign\DataQualityBundle\Dto\GateResult
     {
-        return new GateResult(
+        return new \Portadesign\DataQualityBundle\Dto\GateResult(
             workflow: 'product',
             transition: 'publish',
             label: 'Publish',
@@ -62,9 +58,9 @@ final class GateResultTest extends TestCase
         );
     }
 
-    private function check(string $ruleId, bool $satisfied): QualityCheck
+    private function check(string $ruleId, bool $satisfied): \Portadesign\DataQualityBundle\Dto\QualityCheck
     {
-        return new QualityCheck(
+        return new \Portadesign\DataQualityBundle\Dto\QualityCheck(
             ruleId: $ruleId,
             ruleName: 'Rule ' . $ruleId,
             satisfied: $satisfied,

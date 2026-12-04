@@ -4,21 +4,16 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle\Tests\Resolver;
 
-use PHPUnit\Framework\TestCase;
-use Portadesign\DataQualityBundle\Resolver\QualityConfigurationResolver;
-use Portadesign\DataQualityBundle\Tests\Fixture\FakeCoreFieldObject;
-use Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule;
-
-final class QualityConfigurationResolverTest extends TestCase
+final class QualityConfigurationResolverTest extends \PHPUnit\Framework\TestCase
 {
     public function testScopedRuleAppliesOnlyWhenItsDependentObjectIsInScope(): void
     {
         $channelA = $this->makeElement(10);
         $channelB = $this->makeElement(20);
 
-        $rule = new FakeQualityRule(id: 1, dependentObjects: [$channelA]);
+        $rule = new \Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule(id: 1, dependentObjects: [$channelA]);
 
-        $resolver = new QualityConfigurationResolver();
+        $resolver = new \Portadesign\DataQualityBundle\Resolver\QualityConfigurationResolver();
 
         self::assertSame([$rule], $resolver->filter([$rule], [$channelA]));
         self::assertSame([], $resolver->filter([$rule], [$channelB]));
@@ -30,9 +25,9 @@ final class QualityConfigurationResolverTest extends TestCase
         $channel = $this->makeElement(10);
         $category = $this->makeElement(30);
 
-        $rule = new FakeQualityRule(id: 1, dependentObjects: [$channel, $category]);
+        $rule = new \Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule(id: 1, dependentObjects: [$channel, $category]);
 
-        $resolver = new QualityConfigurationResolver();
+        $resolver = new \Portadesign\DataQualityBundle\Resolver\QualityConfigurationResolver();
 
         self::assertSame([], $resolver->filter([$rule], [$channel]));
         self::assertSame([], $resolver->filter([$rule], [$category]));
@@ -45,9 +40,9 @@ final class QualityConfigurationResolverTest extends TestCase
         $category = $this->makeElement(30);
         $otherCategory = $this->makeElement(40);
 
-        $rule = new FakeQualityRule(id: 1, dependentObjects: [$channel, $category]);
+        $rule = new \Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule(id: 1, dependentObjects: [$channel, $category]);
 
-        $resolver = new QualityConfigurationResolver();
+        $resolver = new \Portadesign\DataQualityBundle\Resolver\QualityConfigurationResolver();
 
         self::assertSame([$rule], $resolver->filter([$rule], [$channel, $category, $otherCategory]));
     }
@@ -57,9 +52,9 @@ final class QualityConfigurationResolverTest extends TestCase
         $channelA = $this->makeElement(10);
         $channelB = $this->makeElement(20);
 
-        $rule = new FakeQualityRule(id: 1, dependentObjects: [$channelA, $channelB]);
+        $rule = new \Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule(id: 1, dependentObjects: [$channelA, $channelB]);
 
-        $resolver = new QualityConfigurationResolver();
+        $resolver = new \Portadesign\DataQualityBundle\Resolver\QualityConfigurationResolver();
 
         self::assertSame([], $resolver->filter([$rule], [$channelA]));
         self::assertSame([], $resolver->filter([$rule], [$channelB]));
@@ -71,9 +66,9 @@ final class QualityConfigurationResolverTest extends TestCase
         $channel = $this->makeElement(10);
         $category = $this->makeElement(30);
 
-        $rule = new FakeQualityRule(id: 1, dependentObjects: []);
+        $rule = new \Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule(id: 1, dependentObjects: []);
 
-        $resolver = new QualityConfigurationResolver();
+        $resolver = new \Portadesign\DataQualityBundle\Resolver\QualityConfigurationResolver();
 
         self::assertSame([$rule], $resolver->filter([$rule], [$channel]));
         self::assertSame([$rule], $resolver->filter([$rule], [$category]));
@@ -84,16 +79,16 @@ final class QualityConfigurationResolverTest extends TestCase
     {
         $channel = $this->makeElement(10);
 
-        $rule = new FakeQualityRule(id: 1, dependentObjects: [$channel], active: false);
+        $rule = new \Portadesign\DataQualityBundle\Tests\Fixture\FakeQualityRule(id: 1, dependentObjects: [$channel], active: false);
 
-        $resolver = new QualityConfigurationResolver();
+        $resolver = new \Portadesign\DataQualityBundle\Resolver\QualityConfigurationResolver();
 
         self::assertSame([], $resolver->filter([$rule], [$channel]));
     }
 
-    private function makeElement(int $id): FakeCoreFieldObject
+    private function makeElement(int $id): \Portadesign\DataQualityBundle\Tests\Fixture\FakeCoreFieldObject
     {
-        $element = new FakeCoreFieldObject();
+        $element = new \Portadesign\DataQualityBundle\Tests\Fixture\FakeCoreFieldObject();
         $element->setId($id);
 
         return $element;

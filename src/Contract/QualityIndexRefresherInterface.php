@@ -9,7 +9,7 @@ interface QualityIndexRefresherInterface
     public function refresh(\Pimcore\Model\DataObject\Concrete $object): void;
 
     /**
-     * Requests re-indexing of Products by id; may complete asynchronously, the index is not updated on return.
+     * Requests re-indexing of Products by id; may complete asynchronously, the index may not be updated on return.
      *
      * @param list<int> $productIds
      */

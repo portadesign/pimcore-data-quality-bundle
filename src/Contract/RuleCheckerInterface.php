@@ -4,9 +4,6 @@ declare(strict_types=1);
 
 namespace Portadesign\DataQualityBundle\Contract;
 
-use Pimcore\Model\DataObject\Concrete;
-use Portadesign\DataQualityBundle\Exception\RuleConfigurationException;
-
 interface RuleCheckerInterface
 {
     /**
@@ -14,11 +11,11 @@ interface RuleCheckerInterface
      * for targetKey exist on $object / does targetKey resolve in $object's Classification Store)
      * rather than trusting a stored rule-level "targetType", since that field was removed.
      */
-    public function supports(QualityConfigurationInterface $rule, Concrete $object): bool;
+    public function supports(\Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface $rule, \Pimcore\Model\DataObject\Concrete $object): bool;
 
     /**
-     * @throws RuleConfigurationException when the rule references a field/key that cannot be
+     * @throws \Portadesign\DataQualityBundle\Exception\RuleConfigurationException when the rule references a field/key that cannot be
      *                                     resolved against $object
      */
-    public function check(Concrete $object, QualityConfigurationInterface $rule): bool;
+    public function check(\Pimcore\Model\DataObject\Concrete $object, \Portadesign\DataQualityBundle\Contract\QualityConfigurationInterface $rule): bool;
 }
